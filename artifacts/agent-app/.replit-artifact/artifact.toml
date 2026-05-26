@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/agent-app/"
+title = "Recovery Agent App"
+version = "1.0.0"
+id = "artifacts/agent-app"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/agent-app/" ]
+localPort = 22026
+
+[services.development]
+run = "pnpm --filter @workspace/agent-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/agent-app", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/agent-app", "run", "serve" ]
+
+[services.env]
+PORT = "22026"
+BASE_PATH = "/agent-app/"

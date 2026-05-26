@@ -1,0 +1,215 @@
+Build a complete Loan EMI Recovery Management System named “Ayij microfinance pvt.ltd”.
+
+SYSTEM STRUCTURE:
+
+1. Admin Panel (Web Based)
+2. Recovery Agent App (Android App)
+
+USER ROLES:
+
+1. Admin
+2. Recovery Agent
+
+IMPORTANT:
+
+* Admin can control everything from Web Admin Panel.
+* Recovery Agents can only use the mobile app.
+* Agents cannot access or control the admin website.
+
+⸻
+
+ADMIN PANEL FEATURES (WEB)
+
+1. Dashboard
+
+* Total Customers
+* Total Active Loans
+* Pending EMI
+* Paid EMI
+* Overdue EMI
+* Total Collection
+* Agent Wise Collection Report
+
+2. Customer Management
+    Admin can:
+
+* Add Customer
+* Edit Customer
+* Delete Customer
+* View Customer Profile
+
+Customer Profile Fields:
+
+* Customer Name
+* Customer Photo Upload
+* Father Name
+* Address
+* Mobile Number
+* DOB
+* Aadhaar Upload
+* PAN Upload
+* Signature Upload
+* Unique Loan ID (Auto Generate)
+* Loan Amount
+* EMI Amount
+* Loan Start Date
+* Loan End Date
+* EMI Due Date
+
+3. EMI Tracking System
+
+* 6 Month EMI Chart
+* EMI Paid / Unpaid Status
+* Auto Due Calculation
+* Overdue Tracking
+* EMI History Timeline
+
+4. Agent Management
+
+* Add Recovery Agent
+* Assign Customers
+* Agent Login ID & Password
+* Agent Performance Tracking
+* Agent Collection Report
+
+5. Notifications System
+
+* WhatsApp Reminder
+* SMS Reminder
+* EMI Due Reminder
+* Overdue Reminder
+
+6. Online Payment System
+
+* UPI Payment
+* Razorpay / PhonePe / Paytm Gateway Integration
+* Customer Online EMI Payment
+
+7. Reports & Documents
+
+* Customer Payment History
+* EMI Receipt PDF Download
+* Full Loan Statement PDF
+* Daily Collection Report
+* Monthly Report Export
+
+8. Security
+
+* Admin Secure Login
+* Role Based Access
+* Data Encryption
+* Cloud Backup
+
+⸻
+
+RECOVERY AGENT MOBILE APP
+
+1. Agent Login
+
+* Secure Login System
+
+2. Customer List
+
+* Assigned Customers Only
+
+3. Customer Details
+
+* Name
+* Photo
+* Mobile Number
+* Address
+* Loan ID
+* EMI Details
+* Payment History
+
+4. EMI Collection
+
+* Agent can mark EMI as Paid
+* Tick Button after payment received
+* Add collection note
+* Upload payment proof
+
+5. Real Time Sync
+
+* App sync with Admin Panel instantly
+
+6. GPS Collection Tracking (Optional)
+
+* Track collection visit location
+
+⸻
+
+TECHNOLOGY REQUIREMENTS
+
+Frontend:
+
+* React / Flutter
+
+Backend:
+
+* Node.js / Laravel / Django
+
+Database:
+
+* MySQL or PostgreSQL
+
+Mobile App:
+
+* Flutter Android App
+
+Admin Panel:
+
+* Responsive Web Dashboard
+
+Cloud:
+
+* AWS / Firebase / DigitalOcean
+
+⸻
+
+SPECIAL FEATURES
+
+* Auto Generate Unique Loan ID
+* EMI Due Reminder Automation
+* WhatsApp API Integration
+* SMS Gateway Integration
+* PDF Download System
+* Customer Search & Filter
+* Dark Mode UI
+* Multi Agent Support
+* Data Backup System
+
+⸻
+
+UI DESIGN
+
+Theme:
+
+* Professional Finance App
+* Clean Dashboard
+* Modern UI
+* Green & White Color Theme
+
+Brand Name:
+“Ayij microfinance pvt.ltd”
+
+Logo:
+Finance + Shield Style Logo
+
+⸻
+
+FINAL REQUIREMENT
+
+Create:
+
+1. Full Admin Web Panel
+2. Android Agent App
+3. Database Setup
+4. API Integration
+5. Payment Gateway
+6. PDF System
+7. WhatsApp & SMS Reminder System
+8. Secure Login & Authentication
+9. Complete Deployment Ready Project
+
+The system should be scalable, secure, mobile friendly, and easy to use for loan recovery agents.
