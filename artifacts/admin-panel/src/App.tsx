@@ -14,6 +14,7 @@ import Dashboard from "@/pages/dashboard";
 import Customers from "@/pages/customers";
 import CustomerNew from "@/pages/customer-new";
 import CustomerDetail from "@/pages/customer-detail";
+import CustomerEdit from "@/pages/customer-edit";
 import Agents from "@/pages/agents";
 import AgentDetail from "@/pages/agent-detail";
 import Collections from "@/pages/collections";
@@ -63,6 +64,9 @@ function Router() {
       </Route>
       <Route path="/customers/new">
         <ProtectedRoute component={CustomerNew} />
+      </Route>
+      <Route path="/customers/:id/edit">
+        <ProtectedRoute component={CustomerEdit} />
       </Route>
       <Route path="/customers/:id">
         <ProtectedRoute component={CustomerDetail} />
