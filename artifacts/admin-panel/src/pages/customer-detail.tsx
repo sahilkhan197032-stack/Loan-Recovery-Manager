@@ -11,8 +11,8 @@ export default function CustomerDetail() {
   const [, params] = useRoute("/customers/:id");
   const id = Number(params?.id);
   
-  const { data: customer, isLoading } = useGetCustomer(id, { query: { enabled: !!id } });
-  const { data: emis } = useListCustomerEmis(id, { query: { enabled: !!id } });
+  const { data: customer, isLoading } = useGetCustomer(id, { query: { enabled: !!id } as any });
+  const { data: emis } = useListCustomerEmis(id, { query: { enabled: !!id } as any });
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);

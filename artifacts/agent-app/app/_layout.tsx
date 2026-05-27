@@ -12,13 +12,17 @@ import React, { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Platform } from "react-native";
 import { setBaseUrl } from "@workspace/api-client-react";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/context/AuthContext";
 
-// Set base URL for Expo bundles (must be absolute URL to reach the API server)
-setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+// On web, Expo runs in the browser on the same origin — use relative URLs.
+// On native (iOS/Android), we need the absolute URL from the env var.
+if (Platform.OS !== "web") {
+  setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+}
 
 SplashScreen.preventAutoHideAsync();
 

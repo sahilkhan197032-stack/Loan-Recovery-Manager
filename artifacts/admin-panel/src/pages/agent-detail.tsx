@@ -10,8 +10,8 @@ export default function AgentDetail() {
   const [, params] = useRoute("/agents/:id");
   const id = Number(params?.id);
   
-  const { data: agent, isLoading } = useGetAgent(id, { query: { enabled: !!id } });
-  const { data: performance } = useGetAgentPerformance(id, { query: { enabled: !!id } });
+  const { data: agent, isLoading } = useGetAgent(id, { query: { enabled: !!id } as any });
+  const { data: performance } = useGetAgentPerformance(id, { query: { enabled: !!id } as any });
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
