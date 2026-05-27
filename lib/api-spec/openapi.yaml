@@ -561,7 +561,7 @@ components:
       properties:
         id: { type: integer }
         username: { type: string }
-        role: { type: string, enum: [admin, agent] }
+        role: { type: string, enum: [admin, agent, hr] }
         name: { type: string }
         agentId: { type: ["integer", "null"] }
 

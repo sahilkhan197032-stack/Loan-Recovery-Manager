@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Alert,
+  Image,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -64,12 +65,14 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={s.logoContainer}>
-          <View style={s.logoBox}>
-            <Feather name="shield" size={32} color={colors.primaryForeground} />
-          </View>
+          <Image
+            source={require("../assets/ayij-logo.jpeg")}
+            style={s.logoImage}
+            resizeMode="contain"
+          />
           <View style={s.logoTextContainer}>
             <Text style={s.logoTitle}>Ayij</Text>
-            <Text style={s.logoSubtitle}>MICROFINANCE</Text>
+            <Text style={s.logoSubtitle}>MICROFINANCE PVT LTD</Text>
           </View>
         </View>
 
@@ -156,13 +159,10 @@ const styles = (colors: ReturnType<typeof useColors>, topPad: number, bottomPad:
       marginBottom: 40,
       gap: 14,
     },
-    logoBox: {
-      width: 60,
-      height: 60,
-      borderRadius: 16,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
+    logoImage: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
     },
     logoTextContainer: {
       gap: 2,

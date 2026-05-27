@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Platform,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -45,7 +46,9 @@ function EmiRow({
             </Text>
           </View>
         </View>
-        <Text style={s.date}>Due: {new Date(emi.dueDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</Text>
+        <Text style={s.date}>
+          Due: {new Date(emi.dueDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+        </Text>
         {emi.paidDate && (
           <Text style={s.paidDate}>
             Paid: {new Date(emi.paidDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
@@ -58,11 +61,7 @@ function EmiRow({
           ₹{Number(emi.amount).toLocaleString("en-IN")}
         </Text>
         {(emi.status === "pending" || emi.status === "overdue") && (
-          <TouchableOpacity
-            style={s.collectBtn}
-            onPress={() => onCollect(emi.id)}
-            activeOpacity={0.8}
-          >
+          <TouchableOpacity style={s.collectBtn} onPress={() => onCollect(emi.id)} activeOpacity={0.8}>
             <Text style={s.collectBtnText}>Collect</Text>
           </TouchableOpacity>
         )}
@@ -82,21 +81,9 @@ const emiRowStyles = (colors: ReturnType<typeof useColors>) =>
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    statusDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    top: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-    },
-    emiNum: {
-      fontSize: 14,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.foreground,
-    },
+    statusDot: { width: 8, height: 8, borderRadius: 4 },
+    top: { flexDirection: "row", alignItems: "center", gap: 8 },
+    emiNum: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.foreground },
     badge: {
       flexDirection: "row",
       alignItems: "center",
@@ -105,42 +92,18 @@ const emiRowStyles = (colors: ReturnType<typeof useColors>) =>
       paddingVertical: 2,
       borderRadius: 6,
     },
-    badgeText: {
-      fontSize: 11,
-      fontFamily: "Inter_500Medium",
-    },
-    date: {
-      fontSize: 12,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      marginTop: 3,
-    },
-    paidDate: {
-      fontSize: 11,
-      fontFamily: "Inter_400Regular",
-      color: colors.success,
-      marginTop: 2,
-    },
-    right: {
-      alignItems: "flex-end",
-      gap: 6,
-    },
-    amount: {
-      fontSize: 15,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-    },
+    badgeText: { fontSize: 11, fontFamily: "Inter_500Medium" },
+    date: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginTop: 3 },
+    paidDate: { fontSize: 11, fontFamily: "Inter_400Regular", color: colors.success, marginTop: 2 },
+    right: { alignItems: "flex-end", gap: 6 },
+    amount: { fontSize: 15, fontFamily: "Inter_700Bold", color: colors.foreground },
     collectBtn: {
       backgroundColor: colors.primary,
       borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 5,
     },
-    collectBtnText: {
-      fontSize: 12,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.primaryForeground,
-    },
+    collectBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: colors.primaryForeground },
   });
 
 export default function CustomerDetailScreen() {
@@ -165,7 +128,8 @@ export default function CustomerDetailScreen() {
   if (!customer) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
-        <Text style={{ color: colors.foreground, fontFamily: "Inter_500Medium" }}>Customer not found</Text>
+        <Feather name="user-x" size={40} color={colors.mutedForeground} />
+        <Text style={{ color: colors.foreground, fontFamily: "Inter_500Medium", marginTop: 12 }}>Customer not found</Text>
       </View>
     );
   }
@@ -178,19 +142,32 @@ export default function CustomerDetailScreen() {
   const paidEmisCount = customer.paidEmis ?? 0;
   const progressPct = totalEmis > 0 ? (paidEmisCount / totalEmis) * 100 : 0;
 
+  const hasPhoto = !!(customer as any).photoUrl;
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{ paddingBottom: 40 }}
       showsVerticalScrollIndicator={false}
     >
+      {/* Hero Header */}
       <View style={[s.heroHeader, { paddingTop: topPad + 16 }]}>
         <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
           <Feather name="arrow-left" size={22} color={colors.primaryForeground} />
         </TouchableOpacity>
-        <View style={s.heroAvatar}>
-          <Text style={s.heroAvatarText}>{customer.name[0].toUpperCase()}</Text>
-        </View>
+
+        {hasPhoto ? (
+          <Image
+            source={{ uri: (customer as any).photoUrl }}
+            style={s.heroPhoto}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={s.heroAvatar}>
+            <Text style={s.heroAvatarText}>{customer.name[0].toUpperCase()}</Text>
+          </View>
+        )}
+
         <Text style={s.heroName}>{customer.name}</Text>
         {customer.fatherName && (
           <Text style={s.heroFather}>S/o D/o {customer.fatherName}</Text>
@@ -200,25 +177,60 @@ export default function CustomerDetailScreen() {
         </View>
       </View>
 
+      {/* Contact & Address Info */}
       <View style={s.infoCard}>
+        <Text style={[s.cardTitle, { marginBottom: 12 }]}>Contact Details</Text>
         <View style={s.infoRow}>
           <View style={s.infoItem}>
-            <Feather name="phone" size={14} color={colors.mutedForeground} />
-            <Text style={s.infoLabel}>Mobile</Text>
-            <Text style={s.infoValue}>{customer.mobile}</Text>
+            <View style={s.infoIconBox}>
+              <Feather name="phone" size={14} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.infoLabel}>Mobile</Text>
+              <Text style={s.infoValue}>{customer.mobile}</Text>
+            </View>
           </View>
+          {(customer as any).dob && (
+            <View style={s.infoItem}>
+              <View style={s.infoIconBox}>
+                <Feather name="calendar" size={14} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.infoLabel}>Date of Birth</Text>
+                <Text style={s.infoValue}>
+                  {new Date((customer as any).dob).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                </Text>
+              </View>
+            </View>
+          )}
           {customer.address && (
             <View style={s.infoItem}>
-              <Feather name="map-pin" size={14} color={colors.mutedForeground} />
-              <Text style={s.infoLabel}>Address</Text>
-              <Text style={s.infoValue} numberOfLines={2}>{customer.address}</Text>
+              <View style={s.infoIconBox}>
+                <Feather name="map-pin" size={14} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.infoLabel}>Address</Text>
+                <Text style={s.infoValue}>{customer.address}</Text>
+              </View>
+            </View>
+          )}
+          {(customer as any).agentName && (
+            <View style={s.infoItem}>
+              <View style={s.infoIconBox}>
+                <Feather name="user-check" size={14} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.infoLabel}>Assigned Agent</Text>
+                <Text style={s.infoValue}>{(customer as any).agentName}</Text>
+              </View>
             </View>
           )}
         </View>
       </View>
 
+      {/* Loan Summary */}
       <View style={s.loanCard}>
-        <Text style={s.loanCardTitle}>Loan Summary</Text>
+        <Text style={s.cardTitle}>Loan Summary</Text>
         <View style={s.loanGrid}>
           <View style={s.loanStat}>
             <Text style={s.loanStatLabel}>Loan Amount</Text>
@@ -231,24 +243,38 @@ export default function CustomerDetailScreen() {
           <View style={s.loanStat}>
             <Text style={s.loanStatLabel}>Start Date</Text>
             <Text style={s.loanStatValue}>
-              {customer.loanStartDate ? new Date(customer.loanStartDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "—"}
+              {customer.loanStartDate
+                ? new Date(customer.loanStartDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+                : "—"}
             </Text>
           </View>
           <View style={s.loanStat}>
             <Text style={s.loanStatLabel}>End Date</Text>
             <Text style={s.loanStatValue}>
-              {customer.loanEndDate ? new Date(customer.loanEndDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "—"}
+              {customer.loanEndDate
+                ? new Date(customer.loanEndDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+                : "—"}
             </Text>
           </View>
           <View style={s.loanStat}>
-            <Text style={s.loanStatLabel}>Due Date</Text>
+            <Text style={s.loanStatLabel}>Due Day</Text>
             <Text style={s.loanStatValue}>{customer.emiDueDate}th of month</Text>
           </View>
           <View style={s.loanStat}>
             <Text style={s.loanStatLabel}>Status</Text>
-            <Text style={[s.loanStatValue, {
-              color: customer.status === "overdue" ? colors.overdue : customer.status === "active" ? colors.success : colors.mutedForeground
-            }]}>
+            <Text
+              style={[
+                s.loanStatValue,
+                {
+                  color:
+                    customer.status === "overdue"
+                      ? colors.overdue
+                      : customer.status === "active"
+                      ? colors.success
+                      : colors.mutedForeground,
+                },
+              ]}
+            >
               {customer.status.charAt(0).toUpperCase() + customer.status.slice(1)}
             </Text>
           </View>
@@ -260,7 +286,7 @@ export default function CustomerDetailScreen() {
             <Text style={s.progressPct}>{Math.round(progressPct)}%</Text>
           </View>
           <View style={s.progressBg}>
-            <View style={[s.progressFill, { width: `${progressPct}%` as `${number}%` }]} />
+            <View style={[s.progressFill, { width: `${Math.min(progressPct, 100)}%` as `${number}%` }]} />
           </View>
           <View style={s.progressStats}>
             <Text style={[s.progStat, { color: colors.success }]}>{paidEmisCount} Paid</Text>
@@ -270,6 +296,21 @@ export default function CustomerDetailScreen() {
         </View>
       </View>
 
+      {/* Quick collect overdue button */}
+      {overdueEmiList.length > 0 && (
+        <TouchableOpacity
+          style={[s.quickCollectBtn, { backgroundColor: colors.overdue }]}
+          onPress={() => router.push(`/collect/${overdueEmiList[0].id}`)}
+          activeOpacity={0.85}
+        >
+          <Feather name="alert-circle" size={18} color="#fff" />
+          <Text style={s.quickCollectText}>
+            Collect Overdue EMI #{overdueEmiList[0].emiNumber} · ₹{Number(overdueEmiList[0].amount).toLocaleString("en-IN")}
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {/* EMI Schedule */}
       <Text style={s.emiTitle}>EMI Schedule</Text>
       <View style={s.emiCard}>
         {overdueEmiList.length > 0 && (
@@ -278,12 +319,7 @@ export default function CustomerDetailScreen() {
               <Text style={[s.emiGroupLabel, { color: colors.overdue }]}>Overdue ({overdueEmiList.length})</Text>
             </View>
             {overdueEmiList.map((emi) => (
-              <EmiRow
-                key={emi.id}
-                emi={emi}
-                colors={colors}
-                onCollect={(emiId) => router.push(`/collect/${emiId}`)}
-              />
+              <EmiRow key={emi.id} emi={emi} colors={colors} onCollect={(emiId) => router.push(`/collect/${emiId}`)} />
             ))}
           </>
         )}
@@ -293,12 +329,7 @@ export default function CustomerDetailScreen() {
               <Text style={[s.emiGroupLabel, { color: colors.warning }]}>Pending ({pendingEmiList.length})</Text>
             </View>
             {pendingEmiList.map((emi) => (
-              <EmiRow
-                key={emi.id}
-                emi={emi}
-                colors={colors}
-                onCollect={(emiId) => router.push(`/collect/${emiId}`)}
-              />
+              <EmiRow key={emi.id} emi={emi} colors={colors} onCollect={(emiId) => router.push(`/collect/${emiId}`)} />
             ))}
           </>
         )}
@@ -308,14 +339,14 @@ export default function CustomerDetailScreen() {
               <Text style={[s.emiGroupLabel, { color: colors.success }]}>Paid ({paidEmiList.length})</Text>
             </View>
             {paidEmiList.map((emi) => (
-              <EmiRow
-                key={emi.id}
-                emi={emi}
-                colors={colors}
-                onCollect={(emiId) => router.push(`/collect/${emiId}`)}
-              />
+              <EmiRow key={emi.id} emi={emi} colors={colors} onCollect={(emiId) => router.push(`/collect/${emiId}`)} />
             ))}
           </>
+        )}
+        {customer.emis?.length === 0 && (
+          <View style={{ padding: 24, alignItems: "center" }}>
+            <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular" }}>No EMIs found</Text>
+          </View>
         )}
       </View>
     </ScrollView>
@@ -330,31 +361,26 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       paddingHorizontal: 20,
       alignItems: "center",
     },
-    backBtn: {
-      position: "absolute",
-      left: 20,
-      top: 20,
-      padding: 4,
+    backBtn: { position: "absolute", left: 20, top: 20, padding: 4 },
+    heroPhoto: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
+      borderWidth: 3,
+      borderColor: "rgba(255,255,255,0.5)",
+      marginBottom: 10,
     },
     heroAvatar: {
-      width: 72,
-      height: 72,
-      borderRadius: 36,
+      width: 80,
+      height: 80,
+      borderRadius: 40,
       backgroundColor: "rgba(255,255,255,0.2)",
       alignItems: "center",
       justifyContent: "center",
       marginBottom: 10,
     },
-    heroAvatarText: {
-      fontSize: 28,
-      fontFamily: "Inter_700Bold",
-      color: colors.primaryForeground,
-    },
-    heroName: {
-      fontSize: 22,
-      fontFamily: "Inter_700Bold",
-      color: colors.primaryForeground,
-    },
+    heroAvatarText: { fontSize: 30, fontFamily: "Inter_700Bold", color: colors.primaryForeground },
+    heroName: { fontSize: 22, fontFamily: "Inter_700Bold", color: colors.primaryForeground },
     heroFather: {
       fontSize: 13,
       fontFamily: "Inter_400Regular",
@@ -368,11 +394,7 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       paddingHorizontal: 16,
       paddingVertical: 5,
     },
-    heroBadgeText: {
-      fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.primaryForeground,
-    },
+    heroBadgeText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.primaryForeground },
     infoCard: {
       marginHorizontal: 20,
       marginTop: 12,
@@ -383,26 +405,19 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       borderColor: colors.border,
       marginBottom: 12,
     },
-    infoRow: {
-      gap: 12,
+    cardTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: colors.foreground, marginBottom: 14 },
+    infoRow: { gap: 12 },
+    infoItem: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+    infoIconBox: {
+      width: 30,
+      height: 30,
+      borderRadius: 8,
+      backgroundColor: colors.secondary,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    infoItem: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: 10,
-    },
-    infoLabel: {
-      fontSize: 12,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      minWidth: 60,
-    },
-    infoValue: {
-      fontSize: 14,
-      fontFamily: "Inter_500Medium",
-      color: colors.foreground,
-      flex: 1,
-    },
+    infoLabel: { fontSize: 11, fontFamily: "Inter_400Regular", color: colors.mutedForeground },
+    infoValue: { fontSize: 14, fontFamily: "Inter_500Medium", color: colors.foreground, flex: 1 },
     loanCard: {
       marginHorizontal: 20,
       backgroundColor: colors.card,
@@ -410,71 +425,30 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.border,
-      marginBottom: 20,
+      marginBottom: 12,
     },
-    loanCardTitle: {
-      fontSize: 16,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.foreground,
-      marginBottom: 14,
-    },
-    loanGrid: {
+    loanGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    loanStat: { width: "48%" },
+    loanStatLabel: { fontSize: 11, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginBottom: 2 },
+    loanStatValue: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.foreground },
+    progressSection: { marginTop: 16 },
+    progressHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
+    progressLabel: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.mutedForeground },
+    progressPct: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.primary },
+    progressBg: { height: 8, backgroundColor: colors.muted, borderRadius: 4, overflow: "hidden" },
+    progressFill: { height: "100%", backgroundColor: colors.primary, borderRadius: 4 },
+    progressStats: { flexDirection: "row", justifyContent: "space-around", marginTop: 10 },
+    progStat: { fontSize: 12, fontFamily: "Inter_500Medium" },
+    quickCollectBtn: {
+      marginHorizontal: 20,
+      marginBottom: 16,
       flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 12,
+      alignItems: "center",
+      gap: 10,
+      padding: 14,
+      borderRadius: 12,
     },
-    loanStat: {
-      width: "48%",
-    },
-    loanStatLabel: {
-      fontSize: 11,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      marginBottom: 2,
-    },
-    loanStatValue: {
-      fontSize: 14,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.foreground,
-    },
-    progressSection: {
-      marginTop: 16,
-    },
-    progressHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      marginBottom: 8,
-    },
-    progressLabel: {
-      fontSize: 13,
-      fontFamily: "Inter_500Medium",
-      color: colors.mutedForeground,
-    },
-    progressPct: {
-      fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.primary,
-    },
-    progressBg: {
-      height: 8,
-      backgroundColor: colors.muted,
-      borderRadius: 4,
-      overflow: "hidden",
-    },
-    progressFill: {
-      height: "100%",
-      backgroundColor: colors.primary,
-      borderRadius: 4,
-    },
-    progressStats: {
-      flexDirection: "row",
-      justifyContent: "space-around",
-      marginTop: 10,
-    },
-    progStat: {
-      fontSize: 12,
-      fontFamily: "Inter_500Medium",
-    },
+    quickCollectText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#fff", flex: 1 },
     emiTitle: {
       fontSize: 17,
       fontFamily: "Inter_600SemiBold",
@@ -496,10 +470,5 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       paddingVertical: 8,
       backgroundColor: colors.muted,
     },
-    emiGroupLabel: {
-      fontSize: 12,
-      fontFamily: "Inter_600SemiBold",
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-    },
+    emiGroupLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.5 },
   });

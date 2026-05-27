@@ -41,13 +41,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   res.cookie("session_user_role", user.role, { httpOnly: true, sameSite: "lax" });
 
   res.json({
-    user: {
-      id: user.id,
-      username: user.username,
-      role: user.role,
-      name: user.name,
-      agentId,
-    },
+    user: { id: user.id, username: user.username, role: user.role, name: user.name, agentId },
     token: Buffer.from(`${user.id}:${user.role}`).toString("base64"),
   });
 });
@@ -68,9 +62,7 @@ router.get("/auth/me", async (req, res): Promise<void> => {
     try {
       const decoded = Buffer.from(authHeader.slice(7), "base64").toString();
       userId = parseInt(decoded.split(":")[0], 10);
-    } catch {
-      // ignore
-    }
+    } catch {}
   } else if (userIdCookie) {
     userId = parseInt(userIdCookie, 10);
   }
@@ -93,13 +85,84 @@ router.get("/auth/me", async (req, res): Promise<void> => {
     agentId = agent?.id ?? null;
   }
 
-  res.json({
-    id: user.id,
-    username: user.username,
-    role: user.role,
-    name: user.name,
-    agentId,
-  });
+  res.json({ id: user.id, username: user.username, role: user.role, name: user.name, agentId });
+});
+
+// PATCH /api/me/password — change own password (any authenticated role)
+router.patch("/me/password", async (req, res): Promise<void> => {
+  const userIdCookie = req.cookies?.session_user_id;
+  const userId = userIdCookie ? parseInt(userIdCookie, 10) : null;
+
+  if (!userId || isNaN(userId)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  const { currentPassword, newPassword } = req.body ?? {};
+  if (!currentPassword || !newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
+    res.status(400).json({ error: "currentPassword and newPassword (min 6 chars) required" });
+    return;
+  }
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  if (!verifyPassword(currentPassword, user.passwordHash)) {
+    res.status(401).json({ error: "Current password is incorrect" });
+    return;
+  }
+
+  await db.update(usersTable)
+    .set({ passwordHash: hashPassword(newPassword) })
+    .where(eq(usersTable.id, userId));
+
+  res.json({ success: true });
+});
+
+// POST /api/users — create admin/hr user (admin only)
+router.post("/users", async (req, res): Promise<void> => {
+  const userIdCookie = req.cookies?.session_user_id;
+  const userId = userIdCookie ? parseInt(userIdCookie, 10) : null;
+
+  if (!userId || isNaN(userId)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  const [requestingUser] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  if (!requestingUser || requestingUser.role !== "admin") {
+    res.status(403).json({ error: "Admin access required" });
+    return;
+  }
+
+  const { name, username, password, role } = req.body ?? {};
+  if (!name || !username || !password || !role || !["admin", "hr"].includes(role)) {
+    res.status(400).json({ error: "name, username, password, and role (admin|hr) required" });
+    return;
+  }
+  if (typeof password !== "string" || password.length < 6) {
+    res.status(400).json({ error: "Password must be at least 6 characters" });
+    return;
+  }
+
+  const existing = await db.select().from(usersTable).where(eq(usersTable.username, username));
+  if (existing.length > 0) {
+    res.status(409).json({ error: "Username already exists" });
+    return;
+  }
+
+  const [newUser] = await db.insert(usersTable).values({
+    username,
+    passwordHash: hashPassword(password),
+    role,
+    name,
+    isActive: true,
+  }).returning();
+
+  res.status(201).json({ id: newUser.id, username: newUser.username, role: newUser.role, name: newUser.name });
 });
 
 export default router;

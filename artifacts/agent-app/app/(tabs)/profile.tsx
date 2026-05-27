@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Platform,
   ActivityIndicator,
   Alert,
+  Modal,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -23,8 +24,10 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { logout } = useAuthContext();
   const logoutMutation = useLogout();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const { data: me, isLoading: meLoading } = useGetMe();
+  const { data: me, isLoading: meLoading } = useGetMe({ query: { enabled: true } as any });
   const { data: customers } = useListCustomers(me?.agentId ? { agentId: me.agentId } : undefined);
   const { data: collections } = useListCollections(me?.agentId ? { agentId: me.agentId } : undefined);
 
@@ -32,29 +35,30 @@ export default function ProfileScreen() {
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
   const s = styles(colors);
 
-  const totalCollected = collections?.reduce(
-    (sum, c) => sum + Number(c.amount ?? 0),
-    0
-  ) ?? 0;
+  const totalCollected =
+    collections?.reduce((sum, c) => sum + Number(c.amount ?? 0), 0) ?? 0;
+
+  const doLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch {}
+    try {
+      await logoutMutation.mutateAsync(undefined);
+    } catch {}
+    await logout();
+    router.replace("/login");
+  };
 
   const handleLogout = () => {
-    Alert.alert("Logout", "Are you sure you want to logout?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Logout",
-        style: "destructive",
-        onPress: async () => {
-          await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          try {
-            await logoutMutation.mutateAsync();
-          } catch {
-            // ignore API errors on logout
-          }
-          await logout();
-          router.replace("/login");
-        },
-      },
-    ]);
+    if (Platform.OS === "web") {
+      setShowLogoutConfirm(true);
+    } else {
+      Alert.alert("Logout", "Are you sure you want to logout?", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Logout", style: "destructive", onPress: doLogout },
+      ]);
+    }
   };
 
   if (meLoading) {
@@ -66,119 +70,166 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingTop: topPad + 16, paddingBottom: bottomPad + 32 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={s.header}>
-        <Text style={s.title}>Profile</Text>
-      </View>
+    <>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        contentContainerStyle={{ paddingTop: topPad + 16, paddingBottom: bottomPad + 32 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={s.header}>
+          <Text style={s.title}>Profile</Text>
+        </View>
 
-      <View style={s.profileCard}>
-        <View style={s.avatarLarge}>
-          <Text style={s.avatarText}>{(me?.name ?? "A")[0].toUpperCase()}</Text>
+        <View style={s.profileCard}>
+          <View style={s.avatarLarge}>
+            <Text style={s.avatarText}>{(me?.name ?? "A")[0].toUpperCase()}</Text>
+          </View>
+          <Text style={s.name}>{me?.name ?? "Agent"}</Text>
+          <Text style={s.username}>@{me?.username}</Text>
+          <View style={s.idBadge}>
+            <Feather name="credit-card" size={12} color={colors.primary} />
+            <Text style={s.idText}>ID: {me?.username?.toUpperCase() ?? "—"}</Text>
+          </View>
+          <View style={s.roleBadge}>
+            <Feather name="shield" size={12} color={colors.primary} />
+            <Text style={s.roleText}>Recovery Agent</Text>
+          </View>
         </View>
-        <Text style={s.name}>{me?.name ?? "Agent"}</Text>
-        <Text style={s.username}>@{me?.username}</Text>
-        <View style={s.roleBadge}>
-          <Feather name="shield" size={12} color={colors.primary} />
-          <Text style={s.roleText}>Recovery Agent</Text>
-        </View>
-      </View>
 
-      <View style={s.statsRow}>
-        <View style={s.statItem}>
-          <Text style={s.statValue}>{customers?.length ?? 0}</Text>
-          <Text style={s.statLabel}>Customers</Text>
+        <View style={s.statsRow}>
+          <View style={s.statItem}>
+            <Text style={s.statValue}>{customers?.length ?? 0}</Text>
+            <Text style={s.statLabel}>Customers</Text>
+          </View>
+          <View style={s.statDivider} />
+          <View style={s.statItem}>
+            <Text style={s.statValue}>{collections?.length ?? 0}</Text>
+            <Text style={s.statLabel}>Collections</Text>
+          </View>
+          <View style={s.statDivider} />
+          <View style={s.statItem}>
+            <Text style={s.statValue}>₹{(totalCollected / 1000).toFixed(0)}K</Text>
+            <Text style={s.statLabel}>Recovered</Text>
+          </View>
         </View>
-        <View style={s.statDivider} />
-        <View style={s.statItem}>
-          <Text style={s.statValue}>{collections?.length ?? 0}</Text>
-          <Text style={s.statLabel}>Collections</Text>
-        </View>
-        <View style={s.statDivider} />
-        <View style={s.statItem}>
-          <Text style={s.statValue}>₹{(totalCollected / 1000).toFixed(0)}K</Text>
-          <Text style={s.statLabel}>Recovered</Text>
-        </View>
-      </View>
 
-      <Text style={s.sectionTitle}>Account</Text>
-      <View style={s.menuCard}>
-        <View style={s.menuItem}>
-          <View style={s.menuIconBox}>
-            <Feather name="user" size={18} color={colors.primary} />
+        <Text style={s.sectionTitle}>Account</Text>
+        <View style={s.menuCard}>
+          <View style={s.menuItem}>
+            <View style={s.menuIconBox}>
+              <Feather name="user" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Full Name</Text>
+              <Text style={s.menuValue}>{me?.name ?? "—"}</Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.menuLabel}>Full Name</Text>
-            <Text style={s.menuValue}>{me?.name ?? "—"}</Text>
+          <View style={s.menuDivider} />
+          <View style={s.menuItem}>
+            <View style={s.menuIconBox}>
+              <Feather name="at-sign" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Username / Login ID</Text>
+              <Text style={s.menuValue}>{me?.username ?? "—"}</Text>
+            </View>
+          </View>
+          <View style={s.menuDivider} />
+          <View style={s.menuItem}>
+            <View style={s.menuIconBox}>
+              <Feather name="tag" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Role</Text>
+              <Text style={s.menuValue}>Recovery Agent</Text>
+            </View>
           </View>
         </View>
-        <View style={s.menuDivider} />
-        <View style={s.menuItem}>
-          <View style={s.menuIconBox}>
-            <Feather name="at-sign" size={18} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.menuLabel}>Username</Text>
-            <Text style={s.menuValue}>{me?.username ?? "—"}</Text>
-          </View>
-        </View>
-        <View style={s.menuDivider} />
-        <View style={s.menuItem}>
-          <View style={s.menuIconBox}>
-            <Feather name="tag" size={18} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.menuLabel}>Role</Text>
-            <Text style={s.menuValue}>Recovery Agent</Text>
-          </View>
-        </View>
-      </View>
 
-      <Text style={s.sectionTitle}>App</Text>
-      <View style={s.menuCard}>
-        <View style={s.menuItem}>
-          <View style={s.menuIconBox}>
-            <Feather name="info" size={18} color={colors.primary} />
+        <Text style={s.sectionTitle}>App</Text>
+        <View style={s.menuCard}>
+          <View style={s.menuItem}>
+            <View style={s.menuIconBox}>
+              <Feather name="info" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Version</Text>
+              <Text style={s.menuValue}>1.0.0</Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.menuLabel}>Version</Text>
-            <Text style={s.menuValue}>1.0.0</Text>
+          <View style={s.menuDivider} />
+          <View style={s.menuItem}>
+            <View style={s.menuIconBox}>
+              <Feather name="shield" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Organization</Text>
+              <Text style={s.menuValue}>Ayij Microfinance Pvt. Ltd.</Text>
+            </View>
           </View>
         </View>
-        <View style={s.menuDivider} />
-        <View style={s.menuItem}>
-          <View style={s.menuIconBox}>
-            <Feather name="shield" size={18} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.menuLabel}>Organization</Text>
-            <Text style={s.menuValue}>Ayij Microfinance Pvt. Ltd.</Text>
-          </View>
-        </View>
-      </View>
 
-      <TouchableOpacity style={s.logoutButton} onPress={handleLogout} activeOpacity={0.85}>
-        <Feather name="log-out" size={18} color={colors.destructive} />
-        <Text style={[s.logoutText, { color: colors.destructive }]}>Logout</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        <TouchableOpacity
+          style={[s.logoutButton, loggingOut && { opacity: 0.6 }]}
+          onPress={handleLogout}
+          activeOpacity={0.85}
+          disabled={loggingOut}
+        >
+          {loggingOut ? (
+            <ActivityIndicator size="small" color={colors.destructive} />
+          ) : (
+            <Feather name="log-out" size={18} color={colors.destructive} />
+          )}
+          <Text style={[s.logoutText, { color: colors.destructive }]}>
+            {loggingOut ? "Logging out..." : "Logout"}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+
+      {/* Web logout confirmation modal */}
+      {Platform.OS === "web" && (
+        <Modal
+          visible={showLogoutConfirm}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowLogoutConfirm(false)}
+        >
+          <View style={s.modalOverlay}>
+            <View style={[s.modalBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Feather name="log-out" size={32} color={colors.destructive} style={{ marginBottom: 12 }} />
+              <Text style={[s.modalTitle, { color: colors.foreground }]}>Logout</Text>
+              <Text style={[s.modalMsg, { color: colors.mutedForeground }]}>
+                Are you sure you want to logout?
+              </Text>
+              <View style={s.modalActions}>
+                <TouchableOpacity
+                  style={[s.modalBtn, { backgroundColor: colors.muted }]}
+                  onPress={() => setShowLogoutConfirm(false)}
+                >
+                  <Text style={[s.modalBtnText, { color: colors.foreground }]}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[s.modalBtn, { backgroundColor: colors.destructive }]}
+                  onPress={() => {
+                    setShowLogoutConfirm(false);
+                    doLogout();
+                  }}
+                >
+                  <Text style={[s.modalBtnText, { color: "#fff" }]}>Logout</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
+    </>
   );
 }
 
 const styles = (colors: ReturnType<typeof useColors>) =>
   StyleSheet.create({
-    header: {
-      paddingHorizontal: 20,
-      marginBottom: 20,
-    },
-    title: {
-      fontSize: 24,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-    },
+    header: { paddingHorizontal: 20, marginBottom: 20 },
+    title: { fontSize: 24, fontFamily: "Inter_700Bold", color: colors.foreground },
     profileCard: {
       marginHorizontal: 20,
       backgroundColor: colors.card,
@@ -198,37 +249,31 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       justifyContent: "center",
       marginBottom: 12,
     },
-    avatarText: {
-      fontSize: 28,
-      fontFamily: "Inter_700Bold",
-      color: colors.primaryForeground,
+    avatarText: { fontSize: 28, fontFamily: "Inter_700Bold", color: colors.primaryForeground },
+    name: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.foreground },
+    username: { fontSize: 14, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginTop: 4 },
+    idBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 8,
+      backgroundColor: colors.muted,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 8,
     },
-    name: {
-      fontSize: 20,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-    },
-    username: {
-      fontSize: 14,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      marginTop: 4,
-    },
+    idText: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: colors.foreground },
     roleBadge: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      marginTop: 10,
+      marginTop: 8,
       backgroundColor: colors.secondary,
       paddingHorizontal: 12,
       paddingVertical: 5,
       borderRadius: 20,
     },
-    roleText: {
-      fontSize: 12,
-      fontFamily: "Inter_500Medium",
-      color: colors.primary,
-    },
+    roleText: { fontSize: 12, fontFamily: "Inter_500Medium", color: colors.primary },
     statsRow: {
       flexDirection: "row",
       marginHorizontal: 20,
@@ -239,26 +284,10 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    statItem: {
-      flex: 1,
-      alignItems: "center",
-      gap: 4,
-    },
-    statValue: {
-      fontSize: 20,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-    },
-    statLabel: {
-      fontSize: 11,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-    },
-    statDivider: {
-      width: 1,
-      height: 32,
-      backgroundColor: colors.border,
-    },
+    statItem: { flex: 1, alignItems: "center", gap: 4 },
+    statValue: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.foreground },
+    statLabel: { fontSize: 11, fontFamily: "Inter_400Regular", color: colors.mutedForeground },
+    statDivider: { width: 1, height: 32, backgroundColor: colors.border },
     sectionTitle: {
       fontSize: 13,
       fontFamily: "Inter_600SemiBold",
@@ -277,12 +306,7 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       borderColor: colors.border,
       overflow: "hidden",
     },
-    menuItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      padding: 16,
-      gap: 14,
-    },
+    menuItem: { flexDirection: "row", alignItems: "center", padding: 16, gap: 14 },
     menuIconBox: {
       width: 36,
       height: 36,
@@ -291,22 +315,9 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    menuLabel: {
-      fontSize: 12,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-    },
-    menuValue: {
-      fontSize: 15,
-      fontFamily: "Inter_500Medium",
-      color: colors.foreground,
-      marginTop: 1,
-    },
-    menuDivider: {
-      height: 1,
-      backgroundColor: colors.border,
-      marginLeft: 66,
-    },
+    menuLabel: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground },
+    menuValue: { fontSize: 15, fontFamily: "Inter_500Medium", color: colors.foreground, marginTop: 1 },
+    menuDivider: { height: 1, backgroundColor: colors.border, marginLeft: 66 },
     logoutButton: {
       flexDirection: "row",
       alignItems: "center",
@@ -319,8 +330,28 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       borderColor: colors.destructive,
       backgroundColor: colors.card,
     },
-    logoutText: {
-      fontSize: 16,
-      fontFamily: "Inter_600SemiBold",
+    logoutText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.45)",
+      alignItems: "center",
+      justifyContent: "center",
     },
+    modalBox: {
+      width: 300,
+      borderRadius: 16,
+      borderWidth: 1,
+      padding: 24,
+      alignItems: "center",
+    },
+    modalTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 8 },
+    modalMsg: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 20 },
+    modalActions: { flexDirection: "row", gap: 12, width: "100%" },
+    modalBtn: {
+      flex: 1,
+      paddingVertical: 12,
+      borderRadius: 10,
+      alignItems: "center",
+    },
+    modalBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   });

@@ -20,19 +20,26 @@ import AgentDetail from "@/pages/agent-detail";
 import Collections from "@/pages/collections";
 import Reports from "@/pages/reports";
 import Overdue from "@/pages/overdue";
+import Settings from "@/pages/settings";
 
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+function ProtectedRoute({
+  component: Component,
+  adminOnly = false,
+}: {
+  component: React.ComponentType;
+  adminOnly?: boolean;
+}) {
   const { user, isLoading } = useAuth();
   const [_, setLocation] = useLocation();
 
   useEffect(() => {
-    if (!isLoading && !user) {
-      setLocation("/login");
-    }
-  }, [user, isLoading, setLocation]);
+    if (!isLoading && !user) setLocation("/login");
+    if (!isLoading && user && adminOnly && user.role !== "admin") setLocation("/");
+  }, [user, isLoading, setLocation, adminOnly]);
 
-  if (isLoading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
+  if (isLoading) return <div className="flex h-screen items-center justify-center">Loading…</div>;
   if (!user) return null;
+  if (adminOnly && user.role !== "admin") return null;
 
   return (
     <Layout>
@@ -46,37 +53,35 @@ function Router() {
   const [location, setLocation] = useLocation();
 
   useEffect(() => {
-    if (!isLoading && user && location === "/login") {
-      setLocation("/");
-    }
+    if (!isLoading && user && location === "/login") setLocation("/");
   }, [user, isLoading, setLocation, location]);
 
   return (
     <Switch>
       <Route path="/login" component={Login} />
-      
+
       <Route path="/">
         <ProtectedRoute component={Dashboard} />
       </Route>
-      
+
       <Route path="/customers">
         <ProtectedRoute component={Customers} />
       </Route>
       <Route path="/customers/new">
-        <ProtectedRoute component={CustomerNew} />
+        <ProtectedRoute component={CustomerNew} adminOnly />
       </Route>
       <Route path="/customers/:id/edit">
-        <ProtectedRoute component={CustomerEdit} />
+        <ProtectedRoute component={CustomerEdit} adminOnly />
       </Route>
       <Route path="/customers/:id">
         <ProtectedRoute component={CustomerDetail} />
       </Route>
 
       <Route path="/agents">
-        <ProtectedRoute component={Agents} />
+        <ProtectedRoute component={Agents} adminOnly />
       </Route>
       <Route path="/agents/:id">
-        <ProtectedRoute component={AgentDetail} />
+        <ProtectedRoute component={AgentDetail} adminOnly />
       </Route>
 
       <Route path="/collections">
@@ -89,6 +94,10 @@ function Router() {
 
       <Route path="/overdue">
         <ProtectedRoute component={Overdue} />
+      </Route>
+
+      <Route path="/settings">
+        <ProtectedRoute component={Settings} adminOnly />
       </Route>
 
       <Route>

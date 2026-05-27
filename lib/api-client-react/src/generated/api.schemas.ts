@@ -20,6 +20,7 @@ export type UserRole = typeof UserRole[keyof typeof UserRole];
 export const UserRole = {
   admin: 'admin',
   agent: 'agent',
+  hr: 'hr',
 } as const;
 
 export interface User {
