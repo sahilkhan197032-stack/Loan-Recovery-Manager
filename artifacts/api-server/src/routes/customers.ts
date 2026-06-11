@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, customersTable, agentsTable, emisTable } from "@workspace/db";
-import { eq, like, and, sql, desc } from "drizzle-orm";
+import { eq, like, and, ne, sql, desc } from "drizzle-orm";
 import {
   CreateCustomerBody,
   UpdateCustomerBody,
@@ -180,6 +180,18 @@ router.delete("/customers/:id", async (req, res): Promise<void> => {
   const params = DeleteCustomerParams.safeParse({ id: parseInt(raw, 10) });
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const unpaidEmis = await db
+    .select({ id: emisTable.id })
+    .from(emisTable)
+    .where(and(eq(emisTable.customerId, params.data.id), ne(emisTable.status, "paid")));
+
+  if (unpaidEmis.length > 0) {
+    res.status(409).json({
+      error: `Cannot delete customer. ${unpaidEmis.length} EMI(s) are not yet completed. All EMIs must be paid before deleting a customer.`,
+    });
     return;
   }
 

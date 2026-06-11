@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useRoute, Link } from "wouter";
-import { useGetCustomer, useListCustomerEmis, useMarkEmiPaid, useMarkEmiUnpaid } from "@workspace/api-client-react";
+import { useRoute, Link, useLocation } from "wouter";
+import { useGetCustomer, useListCustomerEmis, useMarkEmiPaid, useMarkEmiUnpaid, useDeleteCustomer } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import {
   ArrowLeft, Phone, Calendar, MapPin, User, IndianRupee, FileText, Edit,
   Image as ImageIcon, Hash, Smartphone, Cpu, Download, CheckCircle2,
-  XCircle, MessageCircle, MessageSquare, PhoneCall,
+  XCircle, MessageCircle, MessageSquare, PhoneCall, Trash2, AlertTriangle,
 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -63,14 +63,18 @@ export default function CustomerDetail() {
   const { toast } = useToast();
 
   const isAdminOrHr = user?.role === "admin" || (user?.role as string) === "hr";
+  const isAdmin = user?.role === "admin";
+  const [, navigate] = useLocation();
 
   const { data: customer, isLoading, refetch: refetchCustomer } = useGetCustomer(id, { query: { enabled: !!id } as any });
   const { data: emis, refetch: refetchEmis } = useListCustomerEmis(id, { query: { enabled: !!id } as any });
 
   const markPaidMutation = useMarkEmiPaid();
   const markUnpaidMutation = useMarkEmiUnpaid();
+  const deleteCustomerMutation = useDeleteCustomer();
 
   const [markPaidEmi, setMarkPaidEmi] = useState<{ id: number; amount: number } | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [paidAmount, setPaidAmount] = useState("");
   const [paidNote, setPaidNote] = useState("");
 
@@ -124,12 +128,27 @@ export default function CustomerDetail() {
     );
   };
 
+  const handleDeleteCustomer = async () => {
+    try {
+      await deleteCustomerMutation.mutateAsync({ id });
+      toast({ title: "Customer deleted", description: "Customer and all EMI records have been removed." });
+      queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+      navigate("/customers");
+    } catch (err: any) {
+      const msg = err?.response?.data?.error ?? err?.message ?? "Failed to delete customer.";
+      toast({ variant: "destructive", title: "Cannot delete", description: msg });
+      setConfirmDeleteOpen(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="flex items-center justify-center h-64 text-muted-foreground">Loading customer…</div>;
   }
   if (!customer) {
     return <div className="flex items-center justify-center h-64 text-muted-foreground">Customer not found.</div>;
   }
+
+  const allEmisPaid = emis && emis.length > 0 && emis.every((e) => e.status === "paid");
 
   const statusVariant =
     customer.status === "active" ? "default" : customer.status === "overdue" ? "destructive" : "secondary";
@@ -162,6 +181,16 @@ export default function CustomerDetail() {
               <Edit className="mr-2 h-4 w-4" /> Edit
             </Link>
           </Button>
+          {isAdmin && (
+            <Button
+              variant="destructive"
+              onClick={() => setConfirmDeleteOpen(true)}
+              disabled={!allEmisPaid}
+              title={!allEmisPaid ? "All EMIs must be paid before deleting" : "Delete customer"}
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
+            </Button>
+          )}
         </div>
       </div>
 
@@ -475,6 +504,41 @@ export default function CustomerDetail() {
             <Button variant="outline" onClick={() => { setMarkPaidEmi(null); setPaidAmount(""); setPaidNote(""); }}>Cancel</Button>
             <Button onClick={handleMarkPaid} disabled={markPaidMutation.isPending} className="bg-green-600 hover:bg-green-700">
               {markPaidMutation.isPending ? "Saving…" : "Confirm Payment"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Customer Confirmation Dialog */}
+      <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <Trash2 className="h-5 w-5" /> Delete Customer
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 flex gap-3">
+              <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-destructive">This action cannot be undone</p>
+                <p className="text-sm text-muted-foreground">
+                  All data for <span className="font-semibold text-foreground">{customer.name}</span> — including loan details, all {emis?.length ?? 0} EMI records, and collection history — will be permanently deleted.
+                </p>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Loan ID: <span className="font-mono font-semibold text-foreground">{customer.loanId}</span>
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDeleteOpen(false)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteCustomer}
+              disabled={deleteCustomerMutation.isPending}
+            >
+              {deleteCustomerMutation.isPending ? "Deleting…" : "Yes, Delete Permanently"}
             </Button>
           </DialogFooter>
         </DialogContent>
