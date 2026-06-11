@@ -30,13 +30,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
-      onSuccess: () => {
+      onSettled: () => {
         queryClient.clear();
-        setLocation("/login");
-      },
-      onError: () => {
-        queryClient.clear();
-        setLocation("/login");
+        window.location.href = "/login";
       },
     });
   };
