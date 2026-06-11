@@ -18,10 +18,21 @@ import { setBaseUrl } from "@workspace/api-client-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/context/AuthContext";
 
-// On web, Expo runs in the browser on the same origin — use relative URLs.
-// On native (iOS/Android), we need the absolute URL from the env var.
+// Set API base URL:
+// - On native (iOS/Android): use EXPO_PUBLIC_DOMAIN env var (set before build)
+// - On web: Expo runs at expo.X.pike.replit.dev but API is at X.pike.replit.dev
+//   Derive the main proxy domain by stripping the "expo." subdomain prefix.
 if (Platform.OS !== "web") {
-  setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+  if (process.env.EXPO_PUBLIC_DOMAIN) {
+    setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+  }
+} else if (typeof window !== "undefined") {
+  const hostname = window.location.hostname;
+  // "expo.abc.pike.replit.dev" → "abc.pike.replit.dev"
+  const apiDomain = hostname.replace(/^expo\./, "");
+  if (apiDomain !== hostname) {
+    setBaseUrl(`https://${apiDomain}`);
+  }
 }
 
 SplashScreen.preventAutoHideAsync();
