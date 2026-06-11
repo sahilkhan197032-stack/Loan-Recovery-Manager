@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Search, Plus, Copy, Check, RefreshCw, UserX, UserCheck, Camera, Trash2 } from "lucide-react";
+import { Search, Plus, Copy, Check, RefreshCw, UserX, UserCheck, Camera, Trash2, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 function generateUsername(name: string): string {
@@ -38,6 +38,7 @@ export default function Agents() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [genUsername, setGenUsername] = useState("");
   const [genPassword, setGenPassword] = useState("");
+  const [showPwd, setShowPwd] = useState(false);
   const [createdCreds, setCreatedCreds] = useState<{ username: string; password: string; name: string } | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
@@ -86,6 +87,10 @@ export default function Agents() {
   const handleSubmit = () => {
     if (!name.trim() || !mobile.trim() || !genUsername || !genPassword) {
       toast({ variant: "destructive", title: "Missing fields", description: "Name, mobile, username, and password are required." });
+      return;
+    }
+    if (genPassword.length < 6) {
+      toast({ variant: "destructive", title: "Password too short", description: "Password must be at least 6 characters." });
       return;
     }
     createMutation.mutate(
@@ -320,32 +325,52 @@ export default function Agents() {
 
             <div className="rounded-lg border bg-muted/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">Auto-generated Credentials</p>
+                <p className="text-sm font-semibold">Login Credentials</p>
                 <Button variant="ghost" size="sm" onClick={regenerateCreds} className="h-7 gap-1 text-xs">
-                  <RefreshCw className="h-3 w-3" /> Regenerate
+                  <RefreshCw className="h-3 w-3" /> Auto-generate
                 </Button>
               </div>
               <div className="space-y-2">
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Login ID (Username)</Label>
+                  <Label className="text-xs text-muted-foreground">Login ID (Username) *</Label>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 rounded bg-background border px-3 py-1.5 text-sm font-mono">{genUsername || "—"}</code>
+                    <Input
+                      className="flex-1 font-mono text-sm"
+                      placeholder="e.g. rajan.kumar456"
+                      value={genUsername}
+                      onChange={(e) => setGenUsername(e.target.value.toLowerCase().replace(/\s/g, ""))}
+                    />
                     <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => copyToClipboard(genUsername, "username")} disabled={!genUsername}>
                       {copiedField === "username" ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Password</Label>
+                  <Label className="text-xs text-muted-foreground">Password * (min. 6 characters)</Label>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 rounded bg-background border px-3 py-1.5 text-sm font-mono">{genPassword}</code>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => copyToClipboard(genPassword, "password")}>
+                    <div className="relative flex-1">
+                      <Input
+                        type={showPwd ? "text" : "password"}
+                        className="font-mono text-sm pr-9"
+                        placeholder="Set a password"
+                        value={genPassword}
+                        onChange={(e) => setGenPassword(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowPwd((v) => !v)}
+                      >
+                        {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => copyToClipboard(genPassword, "password")} disabled={!genPassword}>
                       {copiedField === "password" ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
                     </Button>
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">Share these credentials with the agent for mobile app login.</p>
+              <p className="text-xs text-muted-foreground">You can edit these or click "Auto-generate" to create random credentials. Share with the agent for login.</p>
             </div>
           </div>
           <DialogFooter>
