@@ -177,6 +177,7 @@ export default function CustomersScreen() {
   const [search, setSearch] = useState("");
 
   const { data: me } = useGetMe();
+  const isHr = (me?.role as string) === "hr" || (me?.role as string) === "admin";
   const { data: customers, isLoading, refetch } = useListCustomers(
     me?.agentId ? { agentId: me.agentId } : undefined
   );
@@ -197,7 +198,7 @@ export default function CustomersScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={[s.header, { paddingTop: topPad + 16 }]}>
-        <Text style={s.title}>My Customers</Text>
+        <Text style={s.title}>{isHr ? "All Customers" : "My Customers"}</Text>
         {customers && (
           <View style={s.countBadge}>
             <Text style={s.countText}>{customers.length}</Text>

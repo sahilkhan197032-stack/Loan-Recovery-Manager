@@ -40,12 +40,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/customers", label: "Customers", icon: Users },
-    ...(isAdmin ? [{ href: "/agents", label: "Agents", icon: UserSquare2 }] : []),
+    ...(isAdmin || isHr ? [{ href: "/agents", label: "Agents", icon: UserSquare2 }] : []),
     ...(isAdmin ? [{ href: "/hr", label: "HR Users", icon: UserCog }] : []),
     { href: "/collections", label: "Collections", icon: Receipt },
     { href: "/overdue", label: "Overdue", icon: AlertTriangle },
     { href: "/reports", label: "Reports", icon: FileBarChart },
-    ...(isAdmin ? [{ href: "/settings", label: "Settings", icon: Settings }] : []),
+    ...(isAdmin || isHr ? [{ href: "/settings", label: "Settings", icon: Settings }] : []),
   ];
 
   return (

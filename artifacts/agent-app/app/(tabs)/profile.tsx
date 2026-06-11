@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -22,10 +23,15 @@ export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { logout } = useAuthContext();
+  const { logout, token } = useAuthContext();
   const logoutMutation = useLogout();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [showChangePwd, setShowChangePwd] = useState(false);
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [changingPwd, setChangingPwd] = useState(false);
 
   const { data: me, isLoading: meLoading } = useGetMe({ query: { enabled: true } as any });
   const { data: customers } = useListCustomers(me?.agentId ? { agentId: me.agentId } : undefined);
@@ -37,6 +43,47 @@ export default function ProfileScreen() {
 
   const totalCollected =
     collections?.reduce((sum, c) => sum + Number(c.amount ?? 0), 0) ?? 0;
+
+  const roleLabel =
+    me?.role === "admin" ? "Administrator" :
+    (me?.role as string) === "hr" ? "HR Manager" :
+    "Recovery Agent";
+
+  const changePassword = async () => {
+    if (!currentPwd || !newPwd || !confirmPwd) {
+      Alert.alert("Error", "All fields are required.");
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      Alert.alert("Error", "New passwords don't match.");
+      return;
+    }
+    if (newPwd.length < 6) {
+      Alert.alert("Error", "New password must be at least 6 characters.");
+      return;
+    }
+    setChangingPwd(true);
+    try {
+      const domain = process.env.EXPO_PUBLIC_DOMAIN ?? "";
+      const res = await fetch(`${domain}/api/me/password`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ currentPassword: currentPwd, newPassword: newPwd }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data as any).error || "Failed");
+      Alert.alert("Success", "Password changed successfully.");
+      setShowChangePwd(false);
+      setCurrentPwd(""); setNewPwd(""); setConfirmPwd("");
+    } catch (e: any) {
+      Alert.alert("Error", e.message || "Could not change password. Check current password.");
+    } finally {
+      setChangingPwd(false);
+    }
+  };
 
   const doLogout = async () => {
     setLoggingOut(true);
@@ -92,7 +139,7 @@ export default function ProfileScreen() {
           </View>
           <View style={s.roleBadge}>
             <Feather name="shield" size={12} color={colors.primary} />
-            <Text style={s.roleText}>Recovery Agent</Text>
+            <Text style={s.roleText}>{roleLabel}</Text>
           </View>
         </View>
 
@@ -141,9 +188,20 @@ export default function ProfileScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Role</Text>
-              <Text style={s.menuValue}>Recovery Agent</Text>
+              <Text style={s.menuValue}>{roleLabel}</Text>
             </View>
           </View>
+          <View style={s.menuDivider} />
+          <TouchableOpacity style={s.menuItem} onPress={() => setShowChangePwd(true)} activeOpacity={0.7}>
+            <View style={s.menuIconBox}>
+              <Feather name="lock" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Security</Text>
+              <Text style={s.menuValue}>Change Password</Text>
+            </View>
+            <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+          </TouchableOpacity>
         </View>
 
         <Text style={s.sectionTitle}>App</Text>
@@ -222,6 +280,77 @@ export default function ProfileScreen() {
           </View>
         </Modal>
       )}
+
+      {/* Change Password Modal */}
+      <Modal
+        visible={showChangePwd}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowChangePwd(false)}
+      >
+        <View style={s.modalOverlay}>
+          <View style={[s.modalBox, { backgroundColor: colors.card, borderColor: colors.border, width: 340 }]}>
+            <Feather name="lock" size={28} color={colors.primary} style={{ marginBottom: 12 }} />
+            <Text style={[s.modalTitle, { color: colors.foreground }]}>Change Password</Text>
+            <View style={{ width: "100%", gap: 12, marginBottom: 20 }}>
+              <View>
+                <Text style={{ fontSize: 12, fontFamily: "Inter_500Medium", color: colors.mutedForeground, marginBottom: 6 }}>Current Password</Text>
+                <TextInput
+                  style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, height: 44, fontSize: 15, fontFamily: "Inter_400Regular", color: colors.foreground, backgroundColor: colors.background }}
+                  placeholder="Enter current password"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={currentPwd}
+                  onChangeText={setCurrentPwd}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
+              <View>
+                <Text style={{ fontSize: 12, fontFamily: "Inter_500Medium", color: colors.mutedForeground, marginBottom: 6 }}>New Password</Text>
+                <TextInput
+                  style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, height: 44, fontSize: 15, fontFamily: "Inter_400Regular", color: colors.foreground, backgroundColor: colors.background }}
+                  placeholder="Min 6 characters"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={newPwd}
+                  onChangeText={setNewPwd}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
+              <View>
+                <Text style={{ fontSize: 12, fontFamily: "Inter_500Medium", color: colors.mutedForeground, marginBottom: 6 }}>Confirm New Password</Text>
+                <TextInput
+                  style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, height: 44, fontSize: 15, fontFamily: "Inter_400Regular", color: colors.foreground, backgroundColor: colors.background }}
+                  placeholder="Repeat new password"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={confirmPwd}
+                  onChangeText={setConfirmPwd}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
+            </View>
+            <View style={s.modalActions}>
+              <TouchableOpacity
+                style={[s.modalBtn, { backgroundColor: colors.muted }]}
+                onPress={() => { setShowChangePwd(false); setCurrentPwd(""); setNewPwd(""); setConfirmPwd(""); }}
+                disabled={changingPwd}
+              >
+                <Text style={[s.modalBtnText, { color: colors.foreground }]}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[s.modalBtn, { backgroundColor: colors.primary, opacity: changingPwd ? 0.6 : 1 }]}
+                onPress={changePassword}
+                disabled={changingPwd}
+              >
+                <Text style={[s.modalBtnText, { color: colors.primaryForeground }]}>
+                  {changingPwd ? "Saving…" : "Update"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 }

@@ -88,10 +88,20 @@ router.get("/auth/me", async (req, res): Promise<void> => {
   res.json({ id: user.id, username: user.username, role: user.role, name: user.name, agentId });
 });
 
-// PATCH /api/me/password — change own password (any authenticated role)
+// PATCH /api/me/password — change own password (any authenticated role, cookie or Bearer)
 router.patch("/me/password", async (req, res): Promise<void> => {
   const userIdCookie = req.cookies?.session_user_id;
-  const userId = userIdCookie ? parseInt(userIdCookie, 10) : null;
+  const authHeader = req.headers.authorization;
+
+  let userId: number | null = null;
+  if (authHeader?.startsWith("Bearer ")) {
+    try {
+      const decoded = Buffer.from(authHeader.slice(7), "base64").toString();
+      userId = parseInt(decoded.split(":")[0], 10);
+    } catch { /* ignore */ }
+  } else if (userIdCookie) {
+    userId = parseInt(userIdCookie, 10);
+  }
 
   if (!userId || isNaN(userId)) {
     res.status(401).json({ error: "Unauthorized" });

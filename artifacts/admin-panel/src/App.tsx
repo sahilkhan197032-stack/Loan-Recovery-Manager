@@ -69,20 +69,20 @@ function Router() {
         <ProtectedRoute component={Customers} />
       </Route>
       <Route path="/customers/new">
-        <ProtectedRoute component={CustomerNew} adminOnly />
+        <ProtectedRoute component={CustomerNew} />
       </Route>
       <Route path="/customers/:id/edit">
-        <ProtectedRoute component={CustomerEdit} adminOnly />
+        <ProtectedRoute component={CustomerEdit} />
       </Route>
       <Route path="/customers/:id">
         <ProtectedRoute component={CustomerDetail} />
       </Route>
 
       <Route path="/agents">
-        <ProtectedRoute component={Agents} adminOnly />
+        <ProtectedRoute component={Agents} />
       </Route>
       <Route path="/agents/:id">
-        <ProtectedRoute component={AgentDetail} adminOnly />
+        <ProtectedRoute component={AgentDetail} />
       </Route>
 
       <Route path="/hr">
@@ -102,7 +102,7 @@ function Router() {
       </Route>
 
       <Route path="/settings">
-        <ProtectedRoute component={Settings} adminOnly />
+        <ProtectedRoute component={Settings} />
       </Route>
 
       <Route>

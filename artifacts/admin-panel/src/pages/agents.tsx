@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 import { useListAgents, useCreateAgent, useUpdateAgent, useDeleteAgent } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,9 @@ export default function Agents() {
   const [genPassword, setGenPassword] = useState("");
   const [createdCreds, setCreatedCreds] = useState<{ username: string; password: string; name: string } | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   const { data: agents, isLoading, refetch } = useListAgents();
   const createMutation = useCreateAgent();
@@ -149,10 +153,12 @@ export default function Agents() {
           <h1 className="text-2xl font-bold tracking-tight">Recovery Agents</h1>
           <p className="text-sm text-muted-foreground">{agents?.length ?? 0} agents total</p>
         </div>
-        <Button onClick={openDialog}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Agent
-        </Button>
+        {isAdmin && (
+          <Button onClick={openDialog}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Agent
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -232,27 +238,31 @@ export default function Agents() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleActive(agent.id, agent.isActive)}
-                          title={agent.isActive ? "Deactivate" : "Activate"}
-                          className={agent.isActive ? "text-orange-600 hover:text-orange-700" : "text-green-600 hover:text-green-700"}
-                        >
-                          {agent.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                        </Button>
+                        {isAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleActive(agent.id, agent.isActive)}
+                            title={agent.isActive ? "Deactivate" : "Activate"}
+                            className={agent.isActive ? "text-orange-600 hover:text-orange-700" : "text-green-600 hover:text-green-700"}
+                          >
+                            {agent.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                          </Button>
+                        )}
                         <Button variant="ghost" size="sm" asChild>
                           <Link href={`/agents/${agent.id}`}>View</Link>
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setDeleteConfirm({ id: agent.id, name: agent.name })}
-                          className="text-destructive hover:text-destructive"
-                          title="Delete agent"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {isAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeleteConfirm({ id: agent.id, name: agent.name })}
+                            className="text-destructive hover:text-destructive"
+                            title="Delete agent"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

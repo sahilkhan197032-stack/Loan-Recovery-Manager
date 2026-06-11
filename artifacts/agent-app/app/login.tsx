@@ -77,8 +77,8 @@ export default function LoginScreen() {
         </View>
 
         <View style={s.card}>
-          <Text style={s.cardTitle}>Agent Login</Text>
-          <Text style={s.cardSubtitle}>Sign in to your recovery agent account</Text>
+          <Text style={s.cardTitle}>Staff Login</Text>
+          <Text style={s.cardSubtitle}>Sign in to your account</Text>
 
           <View style={s.inputGroup}>
             <Text style={s.label}>Username</Text>
