@@ -207,7 +207,7 @@ export default function CollectScreen() {
               onPress={() => handleSelectMethod({ id: 0, name: "Cash", type: "cash", qrCode: null, isActive: true, sortOrder: 0 })}
               activeOpacity={0.8}
             >
-              <Feather name="dollar-sign" size={20} color={colors.primaryForeground} />
+              <Text style={{ fontSize: 20, color: colors.primaryForeground, fontWeight: "700", lineHeight: 24 }}>₹</Text>
               <Text style={[s.submitBtnText, { color: colors.primaryForeground }]}>Continue with Cash</Text>
             </TouchableOpacity>
           )}

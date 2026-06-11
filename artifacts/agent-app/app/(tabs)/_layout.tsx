@@ -5,7 +5,7 @@ import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { useGetMe } from "@workspace/api-client-react";
 import { useAuthContext } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
@@ -106,7 +106,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="indianrupeesign.circle" tintColor={color} size={24} />
             ) : (
-              <Feather name="dollar-sign" size={22} color={color} />
+              <Text style={{ fontSize: 20, color, fontWeight: "700", lineHeight: 24 }}>₹</Text>
             ),
         }}
       />

@@ -216,7 +216,7 @@ export default function HomeScreen() {
           onPress={() => router.push("/(tabs)/collections")}
           activeOpacity={0.8}
         >
-          <Feather name="dollar-sign" size={22} color={colors.primary} />
+          <Text style={{ fontSize: 22, color: colors.primary, fontWeight: "700", lineHeight: 26 }}>₹</Text>
           <Text style={[s.quickActionText, { color: colors.primary }]}>Collections</Text>
         </TouchableOpacity>
       </View>
