@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import {
   ArrowLeft, Phone, Calendar, MapPin, User, IndianRupee, FileText, Edit,
   Image as ImageIcon, Hash, Smartphone, Cpu, Download, CheckCircle2,
-  XCircle,
+  XCircle, MessageCircle, MessageSquare, PhoneCall,
 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -164,6 +164,37 @@ export default function CustomerDetail() {
           </Button>
         </div>
       </div>
+
+      {/* Quick Contact Actions */}
+      {customer.mobile && (() => {
+        const mobile = customer.mobile.replace(/\D/g, "");
+        const overdueCount = (emis ?? []).filter((e) => e.status === "overdue").length;
+        const reminderMsg = overdueCount > 0
+          ? `Dear ${customer.name}, you have ${overdueCount} overdue EMI(s) on your loan (${customer.loanId}). Please clear your dues. — Ayij Microfinance`
+          : `Dear ${customer.name}, your next EMI of ₹${Number(customer.emiAmount).toLocaleString("en-IN")} for loan ${customer.loanId} is due soon. — Ayij Microfinance`;
+        const waUrl = `https://wa.me/91${mobile}?text=${encodeURIComponent(reminderMsg)}`;
+        const smsUrl = `sms:${mobile}?body=${encodeURIComponent(reminderMsg)}`;
+        const telUrl = `tel:${customer.mobile}`;
+        return (
+          <div className="flex flex-wrap gap-3">
+            <a href={telUrl}>
+              <Button variant="outline" className="gap-2 border-primary/30 text-primary hover:bg-primary/5">
+                <PhoneCall className="h-4 w-4" /> Call {customer.mobile}
+              </Button>
+            </a>
+            <a href={waUrl} target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" className="gap-2 border-green-500/40 text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/30">
+                <MessageCircle className="h-4 w-4" /> WhatsApp Reminder
+              </Button>
+            </a>
+            <a href={smsUrl}>
+              <Button variant="outline" className="gap-2 border-blue-500/40 text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30">
+                <MessageSquare className="h-4 w-4" /> SMS Reminder
+              </Button>
+            </a>
+          </div>
+        );
+      })()}
 
       {/* Profile + Personal Info */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
