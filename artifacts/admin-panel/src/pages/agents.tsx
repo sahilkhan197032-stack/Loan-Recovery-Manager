@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
-import { useListAgents, useCreateAgent, useUpdateAgent } from "@workspace/api-client-react";
+import { useListAgents, useCreateAgent, useUpdateAgent, useDeleteAgent } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Search, Plus, Copy, Check, RefreshCw, UserX, UserCheck, Camera } from "lucide-react";
+import { Search, Plus, Copy, Check, RefreshCw, UserX, UserCheck, Camera, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 function generateUsername(name: string): string {
@@ -28,6 +28,7 @@ export default function Agents() {
   const [showDialog, setShowDialog] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -42,6 +43,7 @@ export default function Agents() {
   const { data: agents, isLoading, refetch } = useListAgents();
   const createMutation = useCreateAgent();
   const updateMutation = useUpdateAgent();
+  const deleteMutation = useDeleteAgent();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -93,6 +95,23 @@ export default function Agents() {
         },
         onError: () => {
           toast({ variant: "destructive", title: "Error", description: "Failed to create agent. Username may already exist." });
+        },
+      }
+    );
+  };
+
+  const handleDelete = (agentId: number) => {
+    deleteMutation.mutate(
+      { id: agentId },
+      {
+        onSuccess: () => {
+          toast({ title: "Agent deleted" });
+          setDeleteConfirm(null);
+          refetch();
+        },
+        onError: () => {
+          toast({ variant: "destructive", title: "Error", description: "Failed to delete agent." });
+          setDeleteConfirm(null);
         },
       }
     );
@@ -225,6 +244,15 @@ export default function Agents() {
                         <Button variant="ghost" size="sm" asChild>
                           <Link href={`/agents/${agent.id}`}>View</Link>
                         </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDeleteConfirm({ id: agent.id, name: agent.name })}
+                          className="text-destructive hover:text-destructive"
+                          title="Delete agent"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -314,6 +342,28 @@ export default function Agents() {
             <Button variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
             <Button onClick={handleSubmit} disabled={createMutation.isPending}>
               {createMutation.isPending ? "Creating…" : "Create Agent"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirm Dialog */}
+      <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+        <DialogContent className="sm:max-w-[380px]">
+          <DialogHeader>
+            <DialogTitle className="text-destructive">Delete Agent?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground py-2">
+            This will permanently delete <strong>{deleteConfirm?.name}</strong> and their login account. This cannot be undone.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteConfirm && handleDelete(deleteConfirm.id)}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? "Deleting…" : "Delete Agent"}
             </Button>
           </DialogFooter>
         </DialogContent>
