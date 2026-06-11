@@ -35,7 +35,15 @@ export default function Login() {
     loginMutation.mutate(
       { data: values },
       {
-        onSuccess: () => {
+        onSuccess: (data) => {
+          if ((data as any)?.user?.role === "agent") {
+            toast({
+              variant: "destructive",
+              title: "Access Denied",
+              description: "Field agents must use the mobile app, not the website.",
+            });
+            return;
+          }
           window.location.href = "/";
         },
         onError: () => {

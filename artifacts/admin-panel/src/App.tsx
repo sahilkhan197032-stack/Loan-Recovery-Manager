@@ -35,11 +35,12 @@ function ProtectedRoute({
 
   useEffect(() => {
     if (!isLoading && !user) setLocation("/login");
+    if (!isLoading && user && user.role === "agent") setLocation("/login");
     if (!isLoading && user && adminOnly && user.role !== "admin") setLocation("/");
   }, [user, isLoading, setLocation, adminOnly]);
 
   if (isLoading) return <div className="flex h-screen items-center justify-center">Loading…</div>;
-  if (!user) return null;
+  if (!user || user.role === "agent") return null;
   if (adminOnly && user.role !== "admin") return null;
 
   return (
@@ -54,7 +55,7 @@ function Router() {
   const [location, setLocation] = useLocation();
 
   useEffect(() => {
-    if (!isLoading && user && location === "/login") setLocation("/");
+    if (!isLoading && user && user.role !== "agent" && location === "/login") setLocation("/");
   }, [user, isLoading, setLocation, location]);
 
   return (
