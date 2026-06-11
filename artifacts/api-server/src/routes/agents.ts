@@ -155,6 +155,7 @@ router.delete("/agents/:id", async (req, res): Promise<void> => {
   }
 
   await db.update(customersTable).set({ agentId: null }).where(eq(customersTable.agentId, params.data.id));
+  await db.update(emisTable).set({ collectedByAgentId: null }).where(eq(emisTable.collectedByAgentId, params.data.id));
   await db.delete(agentsTable).where(eq(agentsTable.id, params.data.id));
   await db.delete(usersTable).where(eq(usersTable.id, agent.userId));
 
