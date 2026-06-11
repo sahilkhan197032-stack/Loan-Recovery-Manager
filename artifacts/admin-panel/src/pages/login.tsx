@@ -36,8 +36,7 @@ export default function Login() {
       { data: values },
       {
         onSuccess: () => {
-          toast({ title: "Success", description: "Logged in successfully." });
-          setLocation("/");
+          window.location.href = "/";
         },
         onError: () => {
           toast({
