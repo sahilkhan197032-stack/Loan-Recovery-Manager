@@ -170,7 +170,8 @@ export const GetCustomerResponse = zod.object({
   "collectionNote": zod.string().nullish(),
   "proofUrl": zod.string().nullish(),
   "collectedByAgentId": zod.number().nullish(),
-  "collectedByAgentName": zod.string().nullish()
+  "collectedByAgentName": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish()
 }))
 })
 
@@ -268,7 +269,8 @@ export const ListCustomerEmisResponseItem = zod.object({
   "collectionNote": zod.string().nullish(),
   "proofUrl": zod.string().nullish(),
   "collectedByAgentId": zod.number().nullish(),
-  "collectedByAgentName": zod.string().nullish()
+  "collectedByAgentName": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish()
 })
 export const ListCustomerEmisResponse = zod.array(ListCustomerEmisResponseItem)
 
@@ -284,7 +286,8 @@ export const MarkEmiPaidBody = zod.object({
   "paidAmount": zod.number(),
   "paidDate": zod.string().optional(),
   "collectionNote": zod.string().optional(),
-  "proofUrl": zod.string().optional()
+  "proofUrl": zod.string().optional(),
+  "paymentMethod": zod.string().optional()
 })
 
 export const MarkEmiPaidResponse = zod.object({
@@ -299,7 +302,8 @@ export const MarkEmiPaidResponse = zod.object({
   "collectionNote": zod.string().nullish(),
   "proofUrl": zod.string().nullish(),
   "collectedByAgentId": zod.number().nullish(),
-  "collectedByAgentName": zod.string().nullish()
+  "collectedByAgentName": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish()
 })
 
 
@@ -322,7 +326,8 @@ export const MarkEmiUnpaidResponse = zod.object({
   "collectionNote": zod.string().nullish(),
   "proofUrl": zod.string().nullish(),
   "collectedByAgentId": zod.number().nullish(),
-  "collectedByAgentName": zod.string().nullish()
+  "collectedByAgentName": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish()
 })
 
 
@@ -343,6 +348,82 @@ export const ListOverdueEmisResponseItem = zod.object({
   "agentName": zod.string().nullish()
 })
 export const ListOverdueEmisResponse = zod.array(ListOverdueEmisResponseItem)
+
+
+/**
+ * @summary List active payment methods
+ */
+export const ListPaymentMethodsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "qrCode": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "sortOrder": zod.number(),
+  "createdAt": zod.string().optional()
+})
+export const ListPaymentMethodsResponse = zod.array(ListPaymentMethodsResponseItem)
+
+
+/**
+ * @summary Create payment method (admin only)
+ */
+export const CreatePaymentMethodBody = zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "qrCode": zod.string().optional(),
+  "isActive": zod.boolean().optional(),
+  "sortOrder": zod.number().optional()
+})
+
+
+/**
+ * @summary List all payment methods including inactive (admin only)
+ */
+export const ListAllPaymentMethodsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "qrCode": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "sortOrder": zod.number(),
+  "createdAt": zod.string().optional()
+})
+export const ListAllPaymentMethodsResponse = zod.array(ListAllPaymentMethodsResponseItem)
+
+
+/**
+ * @summary Update payment method (admin only)
+ */
+export const UpdatePaymentMethodParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePaymentMethodBody = zod.object({
+  "name": zod.string(),
+  "type": zod.string(),
+  "qrCode": zod.string().optional(),
+  "isActive": zod.boolean().optional(),
+  "sortOrder": zod.number().optional()
+})
+
+export const UpdatePaymentMethodResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "qrCode": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "sortOrder": zod.number(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete payment method (admin only)
+ */
+export const DeletePaymentMethodParams = zod.object({
+  "id": zod.coerce.number()
+})
 
 
 /**
@@ -757,7 +838,8 @@ export const GetCustomerStatementResponse = zod.object({
   "collectionNote": zod.string().nullish(),
   "proofUrl": zod.string().nullish(),
   "collectedByAgentId": zod.number().nullish(),
-  "collectedByAgentName": zod.string().nullish()
+  "collectedByAgentName": zod.string().nullish(),
+  "paymentMethod": zod.string().nullish()
 })),
   "totalPaid": zod.number(),
   "totalDue": zod.number(),

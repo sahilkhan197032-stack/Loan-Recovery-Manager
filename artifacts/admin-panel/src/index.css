@@ -72,44 +72,44 @@
 
   --card: 0 0% 100%;
   --card-foreground: 222.2 84% 4.9%;
-  --card-border: 214.3 31.8% 91.4%;
+  --card-border: 335 20% 91%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 222.2 84% 4.9%;
-  --popover-border: 214.3 31.8% 91.4%;
+  --popover-border: 335 20% 91%;
 
-  /* Ayij Microfinance Deep Green: #1a7a4a -> HSL 150 65% 29% */
-  --primary: 150 65% 29%;
-  --primary-foreground: 210 40% 98%;
+  /* Ayij Pink Rose: #c2185b -> HSL 335 74% 42% */
+  --primary: 335 74% 42%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 150 20% 96%;
-  --secondary-foreground: 150 65% 20%;
+  --secondary: 335 30% 96%;
+  --secondary-foreground: 335 60% 28%;
 
-  --muted: 210 40% 96.1%;
+  --muted: 335 20% 96%;
   --muted-foreground: 215.4 16.3% 46.9%;
 
-  --accent: 150 20% 96%;
-  --accent-foreground: 150 65% 29%;
+  --accent: 335 30% 95%;
+  --accent-foreground: 335 74% 42%;
 
   --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 150 65% 29%;
+  --border: 335 20% 90%;
+  --input: 335 20% 90%;
+  --ring: 335 74% 42%;
 
-  --sidebar: 150 65% 15%;
+  --sidebar: 335 25% 18%;
   --sidebar-foreground: 0 0% 100%;
-  --sidebar-border: 150 65% 10%;
-  --sidebar-primary: 150 65% 29%;
+  --sidebar-border: 335 25% 13%;
+  --sidebar-primary: 335 74% 65%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 150 65% 20%;
+  --sidebar-accent: 335 25% 25%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 150 65% 40%;
+  --sidebar-ring: 335 74% 60%;
 
-  --chart-1: 150 65% 29%;
-  --chart-2: 150 50% 50%;
-  --chart-3: 150 30% 70%;
+  --chart-1: 335 74% 42%;
+  --chart-2: 335 60% 58%;
+  --chart-3: 335 40% 74%;
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
 
@@ -120,48 +120,48 @@
 }
 
 .dark {
-  --background: 150 65% 5%;
-  --foreground: 210 40% 98%;
+  --background: 335 25% 5%;
+  --foreground: 0 0% 98%;
 
-  --card: 150 65% 8%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 150 65% 15%;
+  --card: 335 25% 8%;
+  --card-foreground: 0 0% 98%;
+  --card-border: 335 25% 15%;
 
-  --popover: 150 65% 8%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 150 65% 15%;
+  --popover: 335 25% 8%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 335 25% 15%;
 
-  --primary: 150 65% 45%;
-  --primary-foreground: 150 65% 5%;
+  --primary: 335 74% 62%;
+  --primary-foreground: 335 25% 5%;
 
-  --secondary: 150 65% 15%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 335 25% 15%;
+  --secondary-foreground: 0 0% 98%;
 
-  --muted: 150 65% 15%;
+  --muted: 335 25% 15%;
   --muted-foreground: 215 20.2% 65.1%;
 
-  --accent: 150 65% 15%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 335 25% 15%;
+  --accent-foreground: 0 0% 98%;
 
   --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive-foreground: 0 0% 98%;
 
-  --border: 150 65% 15%;
-  --input: 150 65% 15%;
-  --ring: 150 65% 45%;
+  --border: 335 25% 15%;
+  --input: 335 25% 15%;
+  --ring: 335 74% 62%;
 
-  --sidebar: 150 65% 5%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-border: 150 65% 15%;
-  --sidebar-primary: 150 65% 45%;
-  --sidebar-primary-foreground: 150 65% 5%;
-  --sidebar-accent: 150 65% 15%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-ring: 150 65% 45%;
+  --sidebar: 335 25% 5%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 335 25% 15%;
+  --sidebar-primary: 335 74% 62%;
+  --sidebar-primary-foreground: 335 25% 5%;
+  --sidebar-accent: 335 25% 15%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 335 74% 62%;
 
-  --chart-1: 150 65% 45%;
-  --chart-2: 150 50% 60%;
-  --chart-3: 150 30% 75%;
+  --chart-1: 335 74% 62%;
+  --chart-2: 335 60% 72%;
+  --chart-3: 335 40% 78%;
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
 }
@@ -171,6 +171,7 @@
     @apply border-border;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 }

@@ -69,6 +69,7 @@ router.post("/emis/:id/pay", async (req, res): Promise<void> => {
     collectionNote: parsed.data.collectionNote ?? null,
     proofUrl: parsed.data.proofUrl ?? null,
     collectedByAgentId: agentId,
+    paymentMethod: (parsed.data as any).paymentMethod ?? null,
   }).where(eq(emisTable.id, params.data.id)).returning();
 
   if (!emi) {

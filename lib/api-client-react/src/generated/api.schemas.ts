@@ -131,6 +131,8 @@ export interface Emi {
   collectedByAgentId?: number | null;
   /** @nullable */
   collectedByAgentName?: string | null;
+  /** @nullable */
+  paymentMethod?: string | null;
 }
 
 export interface CustomerDetail {
@@ -272,6 +274,26 @@ export interface EmiPaymentInput {
   paidDate?: string;
   collectionNote?: string;
   proofUrl?: string;
+  paymentMethod?: string;
+}
+
+export interface PaymentMethod {
+  id: number;
+  name: string;
+  type: string;
+  /** @nullable */
+  qrCode?: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt?: string;
+}
+
+export interface PaymentMethodInput {
+  name: string;
+  type: string;
+  qrCode?: string;
+  isActive?: boolean;
+  sortOrder?: number;
 }
 
 export interface Agent {

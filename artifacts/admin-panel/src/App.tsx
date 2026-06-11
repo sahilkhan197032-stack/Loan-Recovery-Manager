@@ -22,6 +22,7 @@ import Collections from "@/pages/collections";
 import Reports from "@/pages/reports";
 import Overdue from "@/pages/overdue";
 import Settings from "@/pages/settings";
+import PaymentGateways from "@/pages/payment-gateways";
 
 function ProtectedRoute({
   component: Component,
@@ -104,6 +105,10 @@ function Router() {
 
       <Route path="/settings">
         <ProtectedRoute component={Settings} />
+      </Route>
+
+      <Route path="/payment-gateways">
+        <ProtectedRoute component={PaymentGateways} adminOnly />
       </Route>
 
       <Route>

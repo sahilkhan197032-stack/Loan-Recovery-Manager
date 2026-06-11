@@ -26,4 +26,6 @@ export interface Emi {
   collectedByAgentId?: number | null;
   /** @nullable */
   collectedByAgentName?: string | null;
+  /** @nullable */
+  paymentMethod?: string | null;
 }

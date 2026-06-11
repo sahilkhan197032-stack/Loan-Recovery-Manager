@@ -16,6 +16,7 @@ export const emisTable = pgTable("emis", {
   collectionNote: text("collection_note"),
   proofUrl: text("proof_url"),
   collectedByAgentId: integer("collected_by_agent_id").references(() => agentsTable.id),
+  paymentMethod: text("payment_method"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

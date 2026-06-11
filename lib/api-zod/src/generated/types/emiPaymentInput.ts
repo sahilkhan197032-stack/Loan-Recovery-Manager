@@ -11,4 +11,5 @@ export interface EmiPaymentInput {
   paidDate?: string;
   collectionNote?: string;
   proofUrl?: string;
+  paymentMethod?: string;
 }

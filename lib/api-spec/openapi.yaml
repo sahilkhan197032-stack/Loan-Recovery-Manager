@@ -256,6 +256,90 @@ paths:
                 items:
                   $ref: "#/components/schemas/EmiWithCustomer"
 
+  # ── Payment Methods ─────────────────────────────────────────
+  /payment-methods:
+    get:
+      operationId: listPaymentMethods
+      tags: [payment-methods]
+      summary: List active payment methods
+      responses:
+        "200":
+          description: Payment method list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaymentMethod"
+    post:
+      operationId: createPaymentMethod
+      tags: [payment-methods]
+      summary: Create payment method (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentMethodInput"
+      responses:
+        "201":
+          description: Created payment method
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentMethod"
+
+  /payment-methods/all:
+    get:
+      operationId: listAllPaymentMethods
+      tags: [payment-methods]
+      summary: List all payment methods including inactive (admin only)
+      responses:
+        "200":
+          description: All payment methods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaymentMethod"
+
+  /payment-methods/{id}:
+    patch:
+      operationId: updatePaymentMethod
+      tags: [payment-methods]
+      summary: Update payment method (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentMethodInput"
+      responses:
+        "200":
+          description: Updated payment method
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentMethod"
+    delete:
+      operationId: deletePaymentMethod
+      tags: [payment-methods]
+      summary: Delete payment method (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
   # ── HR Users ────────────────────────────────────────────────
   /hr-users:
     get:
@@ -776,6 +860,7 @@ components:
         proofUrl: { type: ["string", "null"] }
         collectedByAgentId: { type: ["integer", "null"] }
         collectedByAgentName: { type: ["string", "null"] }
+        paymentMethod: { type: ["string", "null"] }
 
     EmiWithCustomer:
       type: object
@@ -801,6 +886,29 @@ components:
         paidDate: { type: string }
         collectionNote: { type: string }
         proofUrl: { type: string }
+        paymentMethod: { type: string }
+
+    PaymentMethod:
+      type: object
+      required: [id, name, type, isActive, sortOrder]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        qrCode: { type: ["string", "null"] }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string }
+
+    PaymentMethodInput:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string }
+        type: { type: string }
+        qrCode: { type: string }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
 
     Agent:
       type: object

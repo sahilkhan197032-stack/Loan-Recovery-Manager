@@ -42,5 +42,7 @@ export * from './listCustomersParams';
 export * from './listCustomersStatus';
 export * from './loginInput';
 export * from './overdueSummary';
+export * from './paymentMethod';
+export * from './paymentMethodInput';
 export * from './user';
 export * from './userRole';
