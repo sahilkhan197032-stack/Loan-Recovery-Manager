@@ -42,6 +42,9 @@ import type {
   EmiWithCustomer,
   GetDailyCollectionReportParams,
   HealthStatus,
+  HrUser,
+  HrUserInput,
+  HrUserUpdate,
   ListCollectionsParams,
   ListCustomersParams,
   LoginInput,
@@ -1025,6 +1028,296 @@ export function useListOverdueEmis<TData = Awaited<ReturnType<typeof listOverdue
 
 
 
+
+export const getListHrUsersUrl = () => {
+
+
+
+
+  return `/api/hr-users`
+}
+
+/**
+ * @summary List all HR users (admin only)
+ */
+export const listHrUsers = async ( options?: RequestInit): Promise<HrUser[]> => {
+
+  return customFetch<HrUser[]>(getListHrUsersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHrUsersQueryKey = () => {
+    return [
+    `/api/hr-users`
+    ] as const;
+    }
+
+
+export const getListHrUsersQueryOptions = <TData = Awaited<ReturnType<typeof listHrUsers>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHrUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHrUsersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHrUsers>>> = ({ signal }) => listHrUsers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHrUsers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHrUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listHrUsers>>>
+export type ListHrUsersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all HR users (admin only)
+ */
+
+export function useListHrUsers<TData = Awaited<ReturnType<typeof listHrUsers>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHrUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHrUsersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateHrUserUrl = () => {
+
+
+
+
+  return `/api/hr-users`
+}
+
+/**
+ * @summary Create HR user (admin only)
+ */
+export const createHrUser = async (hrUserInput: HrUserInput, options?: RequestInit): Promise<HrUser> => {
+
+  return customFetch<HrUser>(getCreateHrUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hrUserInput,)
+  }
+);}
+
+
+
+
+export const getCreateHrUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createHrUser>>, TError,{data: BodyType<HrUserInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createHrUser>>, TError,{data: BodyType<HrUserInput>}, TContext> => {
+
+const mutationKey = ['createHrUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createHrUser>>, {data: BodyType<HrUserInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createHrUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateHrUserMutationResult = NonNullable<Awaited<ReturnType<typeof createHrUser>>>
+    export type CreateHrUserMutationBody = BodyType<HrUserInput>
+    export type CreateHrUserMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create HR user (admin only)
+ */
+export const useCreateHrUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createHrUser>>, TError,{data: BodyType<HrUserInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createHrUser>>,
+        TError,
+        {data: BodyType<HrUserInput>},
+        TContext
+      > => {
+      return useMutation(getCreateHrUserMutationOptions(options));
+    }
+
+export const getUpdateHrUserUrl = (id: number,) => {
+
+
+
+
+  return `/api/hr-users/${id}`
+}
+
+/**
+ * @summary Update HR user (admin only)
+ */
+export const updateHrUser = async (id: number,
+    hrUserUpdate: HrUserUpdate, options?: RequestInit): Promise<HrUser> => {
+
+  return customFetch<HrUser>(getUpdateHrUserUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hrUserUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateHrUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateHrUser>>, TError,{id: number;data: BodyType<HrUserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateHrUser>>, TError,{id: number;data: BodyType<HrUserUpdate>}, TContext> => {
+
+const mutationKey = ['updateHrUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateHrUser>>, {id: number;data: BodyType<HrUserUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateHrUser(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateHrUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateHrUser>>>
+    export type UpdateHrUserMutationBody = BodyType<HrUserUpdate>
+    export type UpdateHrUserMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update HR user (admin only)
+ */
+export const useUpdateHrUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateHrUser>>, TError,{id: number;data: BodyType<HrUserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateHrUser>>,
+        TError,
+        {id: number;data: BodyType<HrUserUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateHrUserMutationOptions(options));
+    }
+
+export const getDeleteHrUserUrl = (id: number,) => {
+
+
+
+
+  return `/api/hr-users/${id}`
+}
+
+/**
+ * @summary Delete HR user (admin only)
+ */
+export const deleteHrUser = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteHrUserUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteHrUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteHrUser>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteHrUser>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteHrUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteHrUser>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteHrUser(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteHrUserMutationResult = NonNullable<Awaited<ReturnType<typeof deleteHrUser>>>
+
+    export type DeleteHrUserMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete HR user (admin only)
+ */
+export const useDeleteHrUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteHrUser>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteHrUser>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteHrUserMutationOptions(options));
+    }
 
 export const getListAgentsUrl = () => {
 

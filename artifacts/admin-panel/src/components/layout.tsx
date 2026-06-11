@@ -14,6 +14,7 @@ import {
   Moon,
   Sun,
   Settings,
+  UserCog,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/lib/queryClient";
@@ -44,6 +45,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/customers", label: "Customers", icon: Users },
     ...(isAdmin ? [{ href: "/agents", label: "Agents", icon: UserSquare2 }] : []),
+    ...(isAdmin ? [{ href: "/hr", label: "HR Users", icon: UserCog }] : []),
     { href: "/collections", label: "Collections", icon: Receipt },
     { href: "/overdue", label: "Overdue", icon: AlertTriangle },
     { href: "/reports", label: "Reports", icon: FileBarChart },
@@ -56,11 +58,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <aside className="hidden w-64 flex-col border-r bg-sidebar md:flex">
         <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4 lg:h-[60px] lg:px-6">
           <Link href="/" className="flex items-center gap-2 font-semibold text-sidebar-foreground">
-            <img
-              src="/ayij-logo.jpeg"
-              alt="Ayij Microfinance"
-              className="h-8 w-8 rounded-full object-cover"
-            />
+            <img src="/ayij-logo.jpeg" alt="Ayij Microfinance" className="h-8 w-8 rounded-full object-cover" />
             <span className="text-sm">Ayij Microfinance</span>
           </Link>
         </div>
@@ -109,28 +107,16 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
           <div className="w-full flex-1" />
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            >
+            <Button variant="ghost" size="icon" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               <span className="sr-only">Toggle theme</span>
             </Button>
             {isAdmin && (
               <Button variant="ghost" size="icon" asChild title="Settings">
-                <Link href="/settings">
-                  <Settings className="h-5 w-5" />
-                </Link>
+                <Link href="/settings"><Settings className="h-5 w-5" /></Link>
               </Button>
             )}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleLogout}
-              title="Logout"
-              disabled={logoutMutation.isPending}
-            >
+            <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout" disabled={logoutMutation.isPending}>
               <LogOut className="h-5 w-5" />
               <span className="sr-only">Logout</span>
             </Button>

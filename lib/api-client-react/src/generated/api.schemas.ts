@@ -65,8 +65,20 @@ export interface Customer {
   panUrl?: string | null;
   /** @nullable */
   signatureUrl?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  deviceMobile?: string | null;
+  /** @nullable */
+  imeiNumber?: string | null;
+  /** @nullable */
+  cashMemoUrl?: string | null;
   loanAmount: number;
   emiAmount: number;
+  /** @nullable */
+  fullAmount?: number | null;
+  /** @nullable */
+  downPayment?: number | null;
   loanStartDate?: string;
   loanEndDate?: string;
   emiDueDate?: number;
@@ -140,8 +152,20 @@ export interface CustomerDetail {
   panUrl?: string | null;
   /** @nullable */
   signatureUrl?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  deviceMobile?: string | null;
+  /** @nullable */
+  imeiNumber?: string | null;
+  /** @nullable */
+  cashMemoUrl?: string | null;
   loanAmount: number;
   emiAmount: number;
+  /** @nullable */
+  fullAmount?: number | null;
+  /** @nullable */
+  downPayment?: number | null;
   loanStartDate?: string;
   loanEndDate?: string;
   emiDueDate?: number;
@@ -168,8 +192,14 @@ export interface CustomerInput {
   aadhaarUrl?: string;
   panUrl?: string;
   signatureUrl?: string;
+  deviceName?: string;
+  deviceMobile?: string;
+  imeiNumber?: string;
+  cashMemoUrl?: string;
   loanAmount: number;
   emiAmount: number;
+  fullAmount?: number;
+  downPayment?: number;
   loanStartDate: string;
   loanEndDate: string;
   emiDueDate: number;
@@ -196,8 +226,14 @@ export interface CustomerUpdate {
   aadhaarUrl?: string;
   panUrl?: string;
   signatureUrl?: string;
+  deviceName?: string;
+  deviceMobile?: string;
+  imeiNumber?: string;
+  cashMemoUrl?: string;
   loanAmount?: number;
   emiAmount?: number;
+  fullAmount?: number;
+  downPayment?: number;
   loanStartDate?: string;
   loanEndDate?: string;
   emiDueDate?: number;
@@ -245,6 +281,10 @@ export interface Agent {
   mobile: string;
   /** @nullable */
   email?: string | null;
+  /** @nullable */
+  photoUrl?: string | null;
+  /** @nullable */
+  address?: string | null;
   isActive: boolean;
   assignedCustomers?: number;
   totalCollected?: number;
@@ -257,12 +297,16 @@ export interface AgentInput {
   password: string;
   mobile: string;
   email?: string;
+  photoUrl?: string;
+  address?: string;
 }
 
 export interface AgentUpdate {
   name?: string;
   mobile?: string;
   email?: string;
+  photoUrl?: string;
+  address?: string;
   password?: string;
   isActive?: boolean;
 }
@@ -369,6 +413,42 @@ export interface CustomerStatement {
   totalPaid: number;
   totalDue: number;
   totalPending: number;
+}
+
+export interface HrUser {
+  id: number;
+  username: string;
+  name: string;
+  /** @nullable */
+  mobile?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  photoUrl?: string | null;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface HrUserInput {
+  name: string;
+  username: string;
+  password: string;
+  mobile?: string;
+  email?: string;
+  address?: string;
+  photoUrl?: string;
+}
+
+export interface HrUserUpdate {
+  name?: string;
+  mobile?: string;
+  email?: string;
+  address?: string;
+  photoUrl?: string;
+  password?: string;
+  isActive?: boolean;
 }
 
 export type ListCustomersParams = {

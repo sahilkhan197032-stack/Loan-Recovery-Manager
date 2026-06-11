@@ -10,6 +10,8 @@ export interface AgentUpdate {
   name?: string;
   mobile?: string;
   email?: string;
+  photoUrl?: string;
+  address?: string;
   password?: string;
   isActive?: boolean;
 }

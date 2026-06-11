@@ -17,6 +17,7 @@ import CustomerDetail from "@/pages/customer-detail";
 import CustomerEdit from "@/pages/customer-edit";
 import Agents from "@/pages/agents";
 import AgentDetail from "@/pages/agent-detail";
+import Hr from "@/pages/hr";
 import Collections from "@/pages/collections";
 import Reports from "@/pages/reports";
 import Overdue from "@/pages/overdue";
@@ -82,6 +83,10 @@ function Router() {
       </Route>
       <Route path="/agents/:id">
         <ProtectedRoute component={AgentDetail} adminOnly />
+      </Route>
+
+      <Route path="/hr">
+        <ProtectedRoute component={Hr} adminOnly />
       </Route>
 
       <Route path="/collections">

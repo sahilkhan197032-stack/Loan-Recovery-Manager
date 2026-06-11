@@ -32,6 +32,8 @@ async function buildAgentResponse(agent: typeof agentsTable.$inferSelect) {
     username: user?.username ?? "",
     mobile: agent.mobile,
     email: agent.email ?? null,
+    photoUrl: agent.photoUrl ?? null,
+    address: agent.address ?? null,
     isActive: agent.isActive,
     assignedCustomers: customers.length,
     totalCollected,
@@ -52,7 +54,7 @@ router.post("/agents", async (req, res): Promise<void> => {
     return;
   }
 
-  const { username, password, name, mobile, email } = parsed.data;
+  const { username, password, name, mobile, email, photoUrl, address } = parsed.data;
 
   const [user] = await db.insert(usersTable).values({
     username,
@@ -67,6 +69,8 @@ router.post("/agents", async (req, res): Promise<void> => {
     name,
     mobile,
     email: email ?? null,
+    photoUrl: photoUrl ?? null,
+    address: address ?? null,
     isActive: true,
   }).returning();
 
@@ -105,7 +109,7 @@ router.patch("/agents/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const { password, name, mobile, email, isActive } = parsed.data;
+  const { password, name, mobile, email, photoUrl, address, isActive } = parsed.data;
 
   const [agent] = await db.select().from(agentsTable).where(eq(agentsTable.id, params.data.id));
   if (!agent) {
@@ -127,6 +131,8 @@ router.patch("/agents/:id", async (req, res): Promise<void> => {
   if (name) agentUpdate.name = name;
   if (mobile) agentUpdate.mobile = mobile;
   if (email !== undefined) agentUpdate.email = email;
+  if (photoUrl !== undefined) agentUpdate.photoUrl = photoUrl;
+  if (address !== undefined) agentUpdate.address = address;
   if (isActive !== undefined) agentUpdate.isActive = isActive;
 
   const [updated] = await db.update(agentsTable).set(agentUpdate).where(eq(agentsTable.id, params.data.id)).returning();

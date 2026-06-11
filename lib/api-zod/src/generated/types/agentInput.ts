@@ -12,4 +12,6 @@ export interface AgentInput {
   password: string;
   mobile: string;
   email?: string;
+  photoUrl?: string;
+  address?: string;
 }

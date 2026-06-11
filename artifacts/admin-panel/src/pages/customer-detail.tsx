@@ -1,36 +1,28 @@
+import { useState } from "react";
 import { useRoute, Link } from "wouter";
-import { useGetCustomer, useListCustomerEmis } from "@workspace/api-client-react";
+import { useGetCustomer, useListCustomerEmis, useMarkEmiPaid, useMarkEmiUnpaid } from "@workspace/api-client-react";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
-  ArrowLeft,
-  Phone,
-  Calendar,
-  MapPin,
-  User,
-  IndianRupee,
-  FileText,
-  Edit,
-  Image as ImageIcon,
-  Hash,
+  ArrowLeft, Phone, Calendar, MapPin, User, IndianRupee, FileText, Edit,
+  Image as ImageIcon, Hash, Smartphone, Cpu, Download, CheckCircle2,
+  XCircle,
 } from "lucide-react";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { format } from "date-fns";
+import { downloadCustomerPDF } from "@/lib/generate-pdf";
+import { queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const INR = (n: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(n);
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
 function DocThumbnail({ url, label }: { url?: string | null; label: string }) {
   if (!url) {
@@ -57,15 +49,8 @@ function DocThumbnail({ url, label }: { url?: string | null; label: string }) {
       </div>
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <a
-          href={url}
-          download={label.replace(/\s/g, "_")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs text-primary underline-offset-2 hover:underline"
-        >
-          View / Download
-        </a>
+        <a href={url} download={label.replace(/\s/g, "_")} target="_blank" rel="noopener noreferrer"
+          className="text-xs text-primary underline-offset-2 hover:underline">View / Download</a>
       </div>
     </div>
   );
@@ -74,40 +59,87 @@ function DocThumbnail({ url, label }: { url?: string | null; label: string }) {
 export default function CustomerDetail() {
   const [, params] = useRoute("/customers/:id");
   const id = Number(params?.id);
+  const { user } = useAuth();
+  const { toast } = useToast();
 
-  const { data: customer, isLoading } = useGetCustomer(id, { query: { enabled: !!id } as any });
-  const { data: emis } = useListCustomerEmis(id, { query: { enabled: !!id } as any });
+  const isAdminOrHr = user?.role === "admin" || (user?.role as string) === "hr";
+
+  const { data: customer, isLoading, refetch: refetchCustomer } = useGetCustomer(id, { query: { enabled: !!id } as any });
+  const { data: emis, refetch: refetchEmis } = useListCustomerEmis(id, { query: { enabled: !!id } as any });
+
+  const markPaidMutation = useMarkEmiPaid();
+  const markUnpaidMutation = useMarkEmiUnpaid();
+
+  const [markPaidEmi, setMarkPaidEmi] = useState<{ id: number; amount: number } | null>(null);
+  const [paidAmount, setPaidAmount] = useState("");
+  const [paidNote, setPaidNote] = useState("");
+
+  const handleMarkPaid = () => {
+    if (!markPaidEmi) return;
+    const amount = parseFloat(paidAmount);
+    if (!amount || amount <= 0) {
+      toast({ variant: "destructive", title: "Enter valid paid amount" });
+      return;
+    }
+    markPaidMutation.mutate(
+      {
+        id: markPaidEmi.id,
+        data: {
+          paidAmount: amount,
+          paidDate: new Date().toISOString().split("T")[0],
+          collectionNote: paidNote || undefined,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: "EMI marked as paid" });
+          setMarkPaidEmi(null);
+          setPaidAmount("");
+          setPaidNote("");
+          refetchCustomer();
+          refetchEmis();
+          queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+        },
+        onError: () => {
+          toast({ variant: "destructive", title: "Error", description: "Failed to mark EMI as paid." });
+        },
+      }
+    );
+  };
+
+  const handleMarkUnpaid = (emiId: number) => {
+    markUnpaidMutation.mutate(
+      { id: emiId },
+      {
+        onSuccess: () => {
+          toast({ title: "EMI marked as unpaid" });
+          refetchCustomer();
+          refetchEmis();
+          queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
+        },
+        onError: () => {
+          toast({ variant: "destructive", title: "Error", description: "Failed to mark EMI as unpaid." });
+        },
+      }
+    );
+  };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64 text-muted-foreground">
-        Loading customer…
-      </div>
-    );
+    return <div className="flex items-center justify-center h-64 text-muted-foreground">Loading customer…</div>;
   }
   if (!customer) {
-    return (
-      <div className="flex items-center justify-center h-64 text-muted-foreground">
-        Customer not found.
-      </div>
-    );
+    return <div className="flex items-center justify-center h-64 text-muted-foreground">Customer not found.</div>;
   }
 
   const statusVariant =
-    customer.status === "active"
-      ? "default"
-      : customer.status === "overdue"
-      ? "destructive"
-      : "secondary";
+    customer.status === "active" ? "default" : customer.status === "overdue" ? "destructive" : "secondary";
 
   return (
     <div className="space-y-6 max-w-5xl">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
-            <Link href="/customers">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
+            <Link href="/customers"><ArrowLeft className="h-4 w-4" /></Link>
           </Button>
           <div>
             <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
@@ -119,27 +151,29 @@ export default function CustomerDetail() {
             <p className="text-sm text-muted-foreground font-mono">{customer.loanId}</p>
           </div>
         </div>
-        <Button asChild>
-          <Link href={`/customers/${id}/edit`}>
-            <Edit className="mr-2 h-4 w-4" /> Edit Customer
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          {isAdminOrHr && (
+            <Button variant="outline" onClick={() => downloadCustomerPDF(customer as Record<string, any>)}>
+              <Download className="mr-2 h-4 w-4" /> Download PDF
+            </Button>
+          )}
+          <Button asChild>
+            <Link href={`/customers/${id}/edit`}>
+              <Edit className="mr-2 h-4 w-4" /> Edit
+            </Link>
+          </Button>
+        </div>
       </div>
 
+      {/* Profile + Personal Info */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="md:col-span-1 flex flex-col">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              <User className="h-4 w-4" /> Profile Photo
-            </CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><User className="h-4 w-4" /> Profile Photo</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col items-center justify-center gap-4">
             {customer.photoUrl ? (
-              <img
-                src={customer.photoUrl}
-                alt={customer.name}
-                className="h-36 w-36 rounded-full object-cover border-4 border-primary/20 shadow"
-              />
+              <img src={customer.photoUrl} alt={customer.name} className="h-36 w-36 rounded-full object-cover border-4 border-primary/20 shadow" />
             ) : (
               <div className="h-36 w-36 rounded-full bg-primary/10 border-4 border-primary/20 flex items-center justify-center">
                 <User className="h-16 w-16 text-primary/40" />
@@ -147,18 +181,14 @@ export default function CustomerDetail() {
             )}
             <div className="text-center">
               <p className="font-semibold text-lg">{customer.name}</p>
-              {customer.fatherName && (
-                <p className="text-sm text-muted-foreground">S/o {customer.fatherName}</p>
-              )}
+              {customer.fatherName && <p className="text-sm text-muted-foreground">S/o {customer.fatherName}</p>}
             </div>
           </CardContent>
         </Card>
 
         <Card className="md:col-span-2">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              <FileText className="h-4 w-4" /> Personal Information
-            </CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><FileText className="h-4 w-4" /> Personal Information</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -171,7 +201,7 @@ export default function CustomerDetail() {
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                <Phone className="h-3 w-3" /> Mobile Number
+                <Phone className="h-3 w-3" /> Mobile
               </p>
               <p className="font-medium">{customer.mobile}</p>
             </div>
@@ -179,9 +209,7 @@ export default function CustomerDetail() {
               <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                 <Calendar className="h-3 w-3" /> Date of Birth
               </p>
-              <p className="font-medium">
-                {customer.dob ? format(new Date(customer.dob), "dd MMM yyyy") : "—"}
-              </p>
+              <p className="font-medium">{customer.dob ? format(new Date(customer.dob), "dd MMM yyyy") : "—"}</p>
             </div>
             <div className="space-y-1 sm:col-span-2">
               <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
@@ -197,17 +225,52 @@ export default function CustomerDetail() {
         </Card>
       </div>
 
+      {/* Device / Product Info */}
+      {((customer as any).deviceName || (customer as any).deviceMobile || (customer as any).imeiNumber) && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2"><Smartphone className="h-4 w-4" /> Device / Product Information</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Device Name</p>
+              <p className="font-medium">{(customer as any).deviceName || "—"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                <Phone className="h-3 w-3" /> Device Mobile
+              </p>
+              <p className="font-medium">{(customer as any).deviceMobile || "—"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                <Cpu className="h-3 w-3" /> IMEI Number
+              </p>
+              <p className="font-mono font-medium text-sm">{(customer as any).imeiNumber || "—"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Cash Memo</p>
+              {(customer as any).cashMemoUrl ? (
+                <a href={(customer as any).cashMemoUrl} download="cash_memo" target="_blank" rel="noopener noreferrer"
+                  className="text-sm text-primary underline-offset-2 hover:underline flex items-center gap-1">
+                  <FileText className="h-3.5 w-3.5" /> View Memo
+                </a>
+              ) : (
+                <p className="font-medium">—</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Loan Details */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <IndianRupee className="h-4 w-4" /> Loan Details
-          </CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><IndianRupee className="h-4 w-4" /> Loan Details</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+        <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           <div className="space-y-1 col-span-2">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-              <Hash className="h-3 w-3" /> Loan ID
-            </p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1"><Hash className="h-3 w-3" /> Loan ID</p>
             <p className="font-mono font-semibold text-primary">{customer.loanId}</p>
           </div>
           <div className="space-y-1">
@@ -218,44 +281,45 @@ export default function CustomerDetail() {
             <p className="text-xs text-muted-foreground uppercase tracking-wider">EMI Amount</p>
             <p className="text-lg font-bold text-primary">{INR(customer.emiAmount)}</p>
           </div>
+          {(customer as any).fullAmount && (
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Full Amount</p>
+              <p className="font-bold">{INR((customer as any).fullAmount)}</p>
+            </div>
+          )}
+          {(customer as any).downPayment && (
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Down Payment</p>
+              <p className="font-bold text-green-700">{INR((customer as any).downPayment)}</p>
+            </div>
+          )}
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground uppercase tracking-wider">Start Date</p>
-            <p className="font-medium">
-              {customer.loanStartDate ? format(new Date(customer.loanStartDate), "dd MMM yyyy") : "—"}
-            </p>
+            <p className="font-medium">{customer.loanStartDate ? format(new Date(customer.loanStartDate), "dd MMM yyyy") : "—"}</p>
           </div>
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground uppercase tracking-wider">End Date</p>
-            <p className="font-medium">
-              {customer.loanEndDate ? format(new Date(customer.loanEndDate), "dd MMM yyyy") : "—"}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider">Due Day</p>
-            <p className="font-medium">
-              {customer.emiDueDate ? `${customer.emiDueDate}${["st","nd","rd"][customer.emiDueDate - 1] ?? "th"} of month` : "—"}
-            </p>
+            <p className="font-medium">{customer.loanEndDate ? format(new Date(customer.loanEndDate), "dd MMM yyyy") : "—"}</p>
           </div>
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground uppercase tracking-wider">Total EMIs</p>
             <p className="font-medium">{customer.totalEmis ?? "—"}</p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider">Paid EMIs</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">Paid</p>
             <p className="font-medium text-green-700">{customer.paidEmis ?? 0}</p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider">Overdue EMIs</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">Overdue</p>
             <p className="font-medium text-destructive">{customer.overdueEmis ?? 0}</p>
           </div>
         </CardContent>
       </Card>
 
+      {/* KYC Documents */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <ImageIcon className="h-4 w-4" /> KYC Documents
-          </CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><ImageIcon className="h-4 w-4" /> KYC Documents</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <DocThumbnail url={customer.photoUrl} label="Customer Photo" />
@@ -265,9 +329,15 @@ export default function CustomerDetail() {
         </CardContent>
       </Card>
 
+      {/* EMI Timeline */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">EMI Timeline</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base">EMI Timeline</CardTitle>
+            {isAdminOrHr && (
+              <p className="text-xs text-muted-foreground">Click ✓ to mark an EMI as paid</p>
+            )}
+          </div>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
@@ -277,35 +347,26 @@ export default function CustomerDetail() {
                 <TableHead>Due Date</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Paid Amount</TableHead>
+                <TableHead className="text-right">Paid Amt</TableHead>
                 <TableHead>Paid Date</TableHead>
-                <TableHead>Agent Note</TableHead>
+                <TableHead>Note</TableHead>
+                {isAdminOrHr && <TableHead className="text-center">Action</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {!emis || emis.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center h-20 text-muted-foreground">
-                    No EMI records found.
-                  </TableCell>
+                  <TableCell colSpan={isAdminOrHr ? 8 : 7} className="text-center h-20 text-muted-foreground">No EMI records found.</TableCell>
                 </TableRow>
               ) : (
                 emis.map((emi) => (
                   <TableRow key={emi.id}>
                     <TableCell className="font-medium">#{emi.emiNumber}</TableCell>
-                    <TableCell>
-                      {emi.dueDate ? format(new Date(emi.dueDate), "dd MMM yyyy") : "—"}
-                    </TableCell>
+                    <TableCell>{emi.dueDate ? format(new Date(emi.dueDate), "dd MMM yyyy") : "—"}</TableCell>
                     <TableCell className="text-right">{INR(emi.amount)}</TableCell>
                     <TableCell>
                       <Badge
-                        variant={
-                          emi.status === "paid"
-                            ? "default"
-                            : emi.status === "overdue"
-                            ? "destructive"
-                            : "secondary"
-                        }
+                        variant={emi.status === "paid" ? "default" : emi.status === "overdue" ? "destructive" : "secondary"}
                         className={emi.status === "paid" ? "bg-primary" : ""}
                       >
                         {emi.status}
@@ -314,12 +375,35 @@ export default function CustomerDetail() {
                     <TableCell className="text-right text-green-700 font-medium">
                       {emi.paidAmount ? INR(emi.paidAmount) : "—"}
                     </TableCell>
-                    <TableCell>
-                      {emi.paidDate ? format(new Date(emi.paidDate), "dd MMM yyyy") : "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm max-w-[160px] truncate">
+                    <TableCell>{emi.paidDate ? format(new Date(emi.paidDate), "dd MMM yyyy") : "—"}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm max-w-[120px] truncate">
                       {emi.collectionNote || "—"}
                     </TableCell>
+                    {isAdminOrHr && (
+                      <TableCell className="text-center">
+                        {emi.status !== "paid" ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-green-600 hover:text-green-700 hover:bg-green-50"
+                            title="Mark as Paid"
+                            onClick={() => { setMarkPaidEmi({ id: emi.id, amount: emi.amount }); setPaidAmount(String(emi.amount)); setPaidNote(""); }}
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                            title="Mark as Unpaid"
+                            onClick={() => handleMarkUnpaid(emi.id)}
+                          >
+                            <XCircle className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))
               )}
@@ -327,6 +411,43 @@ export default function CustomerDetail() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Mark Paid Dialog */}
+      <Dialog open={!!markPaidEmi} onOpenChange={(open) => { if (!open) { setMarkPaidEmi(null); setPaidAmount(""); setPaidNote(""); } }}>
+        <DialogContent className="sm:max-w-[380px]">
+          <DialogHeader>
+            <DialogTitle className="text-green-700 flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5" /> Mark EMI as Paid
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label>Paid Amount (₹) *</Label>
+              <Input
+                type="number"
+                placeholder={`EMI amount: ${INR(markPaidEmi?.amount ?? 0)}`}
+                value={paidAmount}
+                onChange={(e) => setPaidAmount(e.target.value)}
+                autoFocus
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Collection Note (optional)</Label>
+              <Input
+                placeholder="e.g. Collected in cash at doorstep"
+                value={paidNote}
+                onChange={(e) => setPaidNote(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setMarkPaidEmi(null); setPaidAmount(""); setPaidNote(""); }}>Cancel</Button>
+            <Button onClick={handleMarkPaid} disabled={markPaidMutation.isPending} className="bg-green-600 hover:bg-green-700">
+              {markPaidMutation.isPending ? "Saving…" : "Confirm Payment"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

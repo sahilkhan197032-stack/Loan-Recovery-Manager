@@ -69,8 +69,14 @@ export const ListCustomersResponseItem = zod.object({
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
   "signatureUrl": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "deviceMobile": zod.string().nullish(),
+  "imeiNumber": zod.string().nullish(),
+  "cashMemoUrl": zod.string().nullish(),
   "loanAmount": zod.number(),
   "emiAmount": zod.number(),
+  "fullAmount": zod.number().nullish(),
+  "downPayment": zod.number().nullish(),
   "loanStartDate": zod.string().optional(),
   "loanEndDate": zod.string().optional(),
   "emiDueDate": zod.number().optional(),
@@ -99,8 +105,14 @@ export const CreateCustomerBody = zod.object({
   "aadhaarUrl": zod.string().optional(),
   "panUrl": zod.string().optional(),
   "signatureUrl": zod.string().optional(),
+  "deviceName": zod.string().optional(),
+  "deviceMobile": zod.string().optional(),
+  "imeiNumber": zod.string().optional(),
+  "cashMemoUrl": zod.string().optional(),
   "loanAmount": zod.number(),
   "emiAmount": zod.number(),
+  "fullAmount": zod.number().optional(),
+  "downPayment": zod.number().optional(),
   "loanStartDate": zod.string(),
   "loanEndDate": zod.string(),
   "emiDueDate": zod.number(),
@@ -127,8 +139,14 @@ export const GetCustomerResponse = zod.object({
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
   "signatureUrl": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "deviceMobile": zod.string().nullish(),
+  "imeiNumber": zod.string().nullish(),
+  "cashMemoUrl": zod.string().nullish(),
   "loanAmount": zod.number(),
   "emiAmount": zod.number(),
+  "fullAmount": zod.number().nullish(),
+  "downPayment": zod.number().nullish(),
   "loanStartDate": zod.string().optional(),
   "loanEndDate": zod.string().optional(),
   "emiDueDate": zod.number().optional(),
@@ -174,8 +192,14 @@ export const UpdateCustomerBody = zod.object({
   "aadhaarUrl": zod.string().optional(),
   "panUrl": zod.string().optional(),
   "signatureUrl": zod.string().optional(),
+  "deviceName": zod.string().optional(),
+  "deviceMobile": zod.string().optional(),
+  "imeiNumber": zod.string().optional(),
+  "cashMemoUrl": zod.string().optional(),
   "loanAmount": zod.number().optional(),
   "emiAmount": zod.number().optional(),
+  "fullAmount": zod.number().optional(),
+  "downPayment": zod.number().optional(),
   "loanStartDate": zod.string().optional(),
   "loanEndDate": zod.string().optional(),
   "emiDueDate": zod.number().optional(),
@@ -195,8 +219,14 @@ export const UpdateCustomerResponse = zod.object({
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
   "signatureUrl": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "deviceMobile": zod.string().nullish(),
+  "imeiNumber": zod.string().nullish(),
+  "cashMemoUrl": zod.string().nullish(),
   "loanAmount": zod.number(),
   "emiAmount": zod.number(),
+  "fullAmount": zod.number().nullish(),
+  "downPayment": zod.number().nullish(),
   "loanStartDate": zod.string().optional(),
   "loanEndDate": zod.string().optional(),
   "emiDueDate": zod.number().optional(),
@@ -316,6 +346,75 @@ export const ListOverdueEmisResponse = zod.array(ListOverdueEmisResponseItem)
 
 
 /**
+ * @summary List all HR users (admin only)
+ */
+export const ListHrUsersResponseItem = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "name": zod.string(),
+  "mobile": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "photoUrl": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+export const ListHrUsersResponse = zod.array(ListHrUsersResponseItem)
+
+
+/**
+ * @summary Create HR user (admin only)
+ */
+export const CreateHrUserBody = zod.object({
+  "name": zod.string(),
+  "username": zod.string(),
+  "password": zod.string(),
+  "mobile": zod.string().optional(),
+  "email": zod.string().optional(),
+  "address": zod.string().optional(),
+  "photoUrl": zod.string().optional()
+})
+
+
+/**
+ * @summary Update HR user (admin only)
+ */
+export const UpdateHrUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateHrUserBody = zod.object({
+  "name": zod.string().optional(),
+  "mobile": zod.string().optional(),
+  "email": zod.string().optional(),
+  "address": zod.string().optional(),
+  "photoUrl": zod.string().optional(),
+  "password": zod.string().optional(),
+  "isActive": zod.boolean().optional()
+})
+
+export const UpdateHrUserResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "name": zod.string(),
+  "mobile": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "photoUrl": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete HR user (admin only)
+ */
+export const DeleteHrUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List all recovery agents
  */
 export const ListAgentsResponseItem = zod.object({
@@ -324,6 +423,8 @@ export const ListAgentsResponseItem = zod.object({
   "username": zod.string(),
   "mobile": zod.string(),
   "email": zod.string().nullish(),
+  "photoUrl": zod.string().nullish(),
+  "address": zod.string().nullish(),
   "isActive": zod.boolean(),
   "assignedCustomers": zod.number().optional(),
   "totalCollected": zod.number().optional(),
@@ -340,7 +441,9 @@ export const CreateAgentBody = zod.object({
   "username": zod.string(),
   "password": zod.string(),
   "mobile": zod.string(),
-  "email": zod.string().optional()
+  "email": zod.string().optional(),
+  "photoUrl": zod.string().optional(),
+  "address": zod.string().optional()
 })
 
 
@@ -357,6 +460,8 @@ export const GetAgentResponse = zod.object({
   "username": zod.string(),
   "mobile": zod.string(),
   "email": zod.string().nullish(),
+  "photoUrl": zod.string().nullish(),
+  "address": zod.string().nullish(),
   "isActive": zod.boolean(),
   "assignedCustomers": zod.number().optional(),
   "totalCollected": zod.number().optional(),
@@ -375,6 +480,8 @@ export const UpdateAgentBody = zod.object({
   "name": zod.string().optional(),
   "mobile": zod.string().optional(),
   "email": zod.string().optional(),
+  "photoUrl": zod.string().optional(),
+  "address": zod.string().optional(),
   "password": zod.string().optional(),
   "isActive": zod.boolean().optional()
 })
@@ -385,6 +492,8 @@ export const UpdateAgentResponse = zod.object({
   "username": zod.string(),
   "mobile": zod.string(),
   "email": zod.string().nullish(),
+  "photoUrl": zod.string().nullish(),
+  "address": zod.string().nullish(),
   "isActive": zod.boolean(),
   "assignedCustomers": zod.number().optional(),
   "totalCollected": zod.number().optional(),
@@ -419,8 +528,14 @@ export const GetAgentCustomersResponseItem = zod.object({
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
   "signatureUrl": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "deviceMobile": zod.string().nullish(),
+  "imeiNumber": zod.string().nullish(),
+  "cashMemoUrl": zod.string().nullish(),
   "loanAmount": zod.number(),
   "emiAmount": zod.number(),
+  "fullAmount": zod.number().nullish(),
+  "downPayment": zod.number().nullish(),
   "loanStartDate": zod.string().optional(),
   "loanEndDate": zod.string().optional(),
   "emiDueDate": zod.number().optional(),
@@ -610,8 +725,14 @@ export const GetCustomerStatementResponse = zod.object({
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
   "signatureUrl": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "deviceMobile": zod.string().nullish(),
+  "imeiNumber": zod.string().nullish(),
+  "cashMemoUrl": zod.string().nullish(),
   "loanAmount": zod.number(),
   "emiAmount": zod.number(),
+  "fullAmount": zod.number().nullish(),
+  "downPayment": zod.number().nullish(),
   "loanStartDate": zod.string().optional(),
   "loanEndDate": zod.string().optional(),
   "emiDueDate": zod.number().optional(),

@@ -26,8 +26,20 @@ export interface Customer {
   panUrl?: string | null;
   /** @nullable */
   signatureUrl?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  deviceMobile?: string | null;
+  /** @nullable */
+  imeiNumber?: string | null;
+  /** @nullable */
+  cashMemoUrl?: string | null;
   loanAmount: number;
   emiAmount: number;
+  /** @nullable */
+  fullAmount?: number | null;
+  /** @nullable */
+  downPayment?: number | null;
   loanStartDate?: string;
   loanEndDate?: string;
   emiDueDate?: number;

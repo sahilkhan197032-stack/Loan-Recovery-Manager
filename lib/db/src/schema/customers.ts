@@ -15,8 +15,16 @@ export const customersTable = pgTable("customers", {
   aadhaarUrl: text("aadhaar_url"),
   panUrl: text("pan_url"),
   signatureUrl: text("signature_url"),
+  // Device / product info
+  deviceName: text("device_name"),
+  deviceMobile: text("device_mobile"),
+  imeiNumber: text("imei_number"),
+  cashMemoUrl: text("cash_memo_url"),
+  // Loan details
   loanAmount: real("loan_amount").notNull(),
   emiAmount: real("emi_amount").notNull(),
+  fullAmount: real("full_amount"),
+  downPayment: real("down_payment"),
   loanStartDate: text("loan_start_date").notNull(),
   loanEndDate: text("loan_end_date").notNull(),
   emiDueDate: integer("emi_due_date").notNull(),

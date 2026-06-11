@@ -17,8 +17,14 @@ export interface CustomerUpdate {
   aadhaarUrl?: string;
   panUrl?: string;
   signatureUrl?: string;
+  deviceName?: string;
+  deviceMobile?: string;
+  imeiNumber?: string;
+  cashMemoUrl?: string;
   loanAmount?: number;
   emiAmount?: number;
+  fullAmount?: number;
+  downPayment?: number;
   loanStartDate?: string;
   loanEndDate?: string;
   emiDueDate?: number;

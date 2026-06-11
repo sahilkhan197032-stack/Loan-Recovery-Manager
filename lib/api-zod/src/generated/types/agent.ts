@@ -13,6 +13,10 @@ export interface Agent {
   mobile: string;
   /** @nullable */
   email?: string | null;
+  /** @nullable */
+  photoUrl?: string | null;
+  /** @nullable */
+  address?: string | null;
   isActive: boolean;
   assignedCustomers?: number;
   totalCollected?: number;

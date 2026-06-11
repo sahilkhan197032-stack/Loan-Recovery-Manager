@@ -256,6 +256,75 @@ paths:
                 items:
                   $ref: "#/components/schemas/EmiWithCustomer"
 
+  # ── HR Users ────────────────────────────────────────────────
+  /hr-users:
+    get:
+      operationId: listHrUsers
+      tags: [auth]
+      summary: List all HR users (admin only)
+      responses:
+        "200":
+          description: HR user list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HrUser"
+    post:
+      operationId: createHrUser
+      tags: [auth]
+      summary: Create HR user (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HrUserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HrUser"
+
+  /hr-users/{id}:
+    patch:
+      operationId: updateHrUser
+      tags: [auth]
+      summary: Update HR user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HrUserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HrUser"
+    delete:
+      operationId: deleteHrUser
+      tags: [auth]
+      summary: Delete HR user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
   # ── Agents ─────────────────────────────────────────────────
   /agents:
     get:
@@ -580,8 +649,14 @@ components:
         aadhaarUrl: { type: ["string", "null"] }
         panUrl: { type: ["string", "null"] }
         signatureUrl: { type: ["string", "null"] }
+        deviceName: { type: ["string", "null"] }
+        deviceMobile: { type: ["string", "null"] }
+        imeiNumber: { type: ["string", "null"] }
+        cashMemoUrl: { type: ["string", "null"] }
         loanAmount: { type: number }
         emiAmount: { type: number }
+        fullAmount: { type: ["number", "null"] }
+        downPayment: { type: ["number", "null"] }
         loanStartDate: { type: string }
         loanEndDate: { type: string }
         emiDueDate: { type: integer }
@@ -609,8 +684,14 @@ components:
         aadhaarUrl: { type: ["string", "null"] }
         panUrl: { type: ["string", "null"] }
         signatureUrl: { type: ["string", "null"] }
+        deviceName: { type: ["string", "null"] }
+        deviceMobile: { type: ["string", "null"] }
+        imeiNumber: { type: ["string", "null"] }
+        cashMemoUrl: { type: ["string", "null"] }
         loanAmount: { type: number }
         emiAmount: { type: number }
+        fullAmount: { type: ["number", "null"] }
+        downPayment: { type: ["number", "null"] }
         loanStartDate: { type: string }
         loanEndDate: { type: string }
         emiDueDate: { type: integer }
@@ -640,8 +721,14 @@ components:
         aadhaarUrl: { type: string }
         panUrl: { type: string }
         signatureUrl: { type: string }
+        deviceName: { type: string }
+        deviceMobile: { type: string }
+        imeiNumber: { type: string }
+        cashMemoUrl: { type: string }
         loanAmount: { type: number }
         emiAmount: { type: number }
+        fullAmount: { type: number }
+        downPayment: { type: number }
         loanStartDate: { type: string }
         loanEndDate: { type: string }
         emiDueDate: { type: integer }
@@ -659,8 +746,14 @@ components:
         aadhaarUrl: { type: string }
         panUrl: { type: string }
         signatureUrl: { type: string }
+        deviceName: { type: string }
+        deviceMobile: { type: string }
+        imeiNumber: { type: string }
+        cashMemoUrl: { type: string }
         loanAmount: { type: number }
         emiAmount: { type: number }
+        fullAmount: { type: number }
+        downPayment: { type: number }
         loanStartDate: { type: string }
         loanEndDate: { type: string }
         emiDueDate: { type: integer }
@@ -718,6 +811,8 @@ components:
         username: { type: string }
         mobile: { type: string }
         email: { type: ["string", "null"] }
+        photoUrl: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
         isActive: { type: boolean }
         assignedCustomers: { type: integer }
         totalCollected: { type: number }
@@ -732,6 +827,8 @@ components:
         password: { type: string }
         mobile: { type: string }
         email: { type: string }
+        photoUrl: { type: string }
+        address: { type: string }
 
     AgentUpdate:
       type: object
@@ -739,6 +836,8 @@ components:
         name: { type: string }
         mobile: { type: string }
         email: { type: string }
+        photoUrl: { type: string }
+        address: { type: string }
         password: { type: string }
         isActive: { type: boolean }
 
@@ -859,3 +958,40 @@ components:
         totalPaid: { type: number }
         totalDue: { type: number }
         totalPending: { type: number }
+
+    HrUser:
+      type: object
+      required: [id, username, name, isActive]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        name: { type: string }
+        mobile: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        photoUrl: { type: ["string", "null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string }
+
+    HrUserInput:
+      type: object
+      required: [name, username, password]
+      properties:
+        name: { type: string }
+        username: { type: string }
+        password: { type: string }
+        mobile: { type: string }
+        email: { type: string }
+        address: { type: string }
+        photoUrl: { type: string }
+
+    HrUserUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        mobile: { type: string }
+        email: { type: string }
+        address: { type: string }
+        photoUrl: { type: string }
+        password: { type: string }
+        isActive: { type: boolean }

@@ -9,6 +9,8 @@ export const agentsTable = pgTable("agents", {
   name: text("name").notNull(),
   mobile: text("mobile").notNull(),
   email: text("email"),
+  photoUrl: text("photo_url"),
+  address: text("address"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
