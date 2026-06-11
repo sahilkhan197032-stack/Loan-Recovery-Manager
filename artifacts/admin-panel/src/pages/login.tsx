@@ -35,8 +35,10 @@ export default function Login() {
     loginMutation.mutate(
       { data: values },
       {
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
           if ((data as any)?.user?.role === "agent") {
+            // Clear the session cookie the API just set — agents should only use the mobile app
+            await fetch("/api/auth/logout", { method: "POST" });
             toast({
               variant: "destructive",
               title: "Access Denied",
