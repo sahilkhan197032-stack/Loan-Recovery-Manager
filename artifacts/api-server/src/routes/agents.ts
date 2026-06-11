@@ -135,7 +135,10 @@ router.patch("/agents/:id", async (req, res): Promise<void> => {
   if (address !== undefined) agentUpdate.address = address;
   if (isActive !== undefined) agentUpdate.isActive = isActive;
 
-  const [updated] = await db.update(agentsTable).set(agentUpdate).where(eq(agentsTable.id, params.data.id)).returning();
+  let updated = agent;
+  if (Object.keys(agentUpdate).length > 0) {
+    [updated] = await db.update(agentsTable).set(agentUpdate).where(eq(agentsTable.id, params.data.id)).returning();
+  }
 
   res.json(await buildAgentResponse(updated));
 });
