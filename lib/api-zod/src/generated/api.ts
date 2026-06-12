@@ -112,6 +112,7 @@ export const ListCustomersResponseItem = zod.object({
   "id": zod.number(),
   "loanId": zod.string(),
   "name": zod.string(),
+  "fileNumber": zod.string().nullish(),
   "fatherName": zod.string().nullish(),
   "mobile": zod.string(),
   "address": zod.string().nullish(),
@@ -148,6 +149,7 @@ export const ListCustomersResponse = zod.array(ListCustomersResponseItem)
  */
 export const CreateCustomerBody = zod.object({
   "name": zod.string(),
+  "fileNumber": zod.string().optional(),
   "fatherName": zod.string().optional(),
   "mobile": zod.string(),
   "address": zod.string().optional(),
@@ -182,6 +184,7 @@ export const GetCustomerResponse = zod.object({
   "id": zod.number(),
   "loanId": zod.string(),
   "name": zod.string(),
+  "fileNumber": zod.string().nullish(),
   "fatherName": zod.string().nullish(),
   "mobile": zod.string(),
   "address": zod.string().nullish(),
@@ -236,6 +239,7 @@ export const UpdateCustomerParams = zod.object({
 
 export const UpdateCustomerBody = zod.object({
   "name": zod.string().optional(),
+  "fileNumber": zod.string().optional(),
   "fatherName": zod.string().optional(),
   "mobile": zod.string().optional(),
   "address": zod.string().optional(),
@@ -263,6 +267,7 @@ export const UpdateCustomerResponse = zod.object({
   "id": zod.number(),
   "loanId": zod.string(),
   "name": zod.string(),
+  "fileNumber": zod.string().nullish(),
   "fatherName": zod.string().nullish(),
   "mobile": zod.string(),
   "address": zod.string().nullish(),
@@ -652,6 +657,7 @@ export const GetAgentCustomersResponseItem = zod.object({
   "id": zod.number(),
   "loanId": zod.string(),
   "name": zod.string(),
+  "fileNumber": zod.string().nullish(),
   "fatherName": zod.string().nullish(),
   "mobile": zod.string(),
   "address": zod.string().nullish(),
@@ -897,6 +903,7 @@ export const GetCustomerStatementResponse = zod.object({
   "id": zod.number(),
   "loanId": zod.string(),
   "name": zod.string(),
+  "fileNumber": zod.string().nullish(),
   "fatherName": zod.string().nullish(),
   "mobile": zod.string(),
   "address": zod.string().nullish(),

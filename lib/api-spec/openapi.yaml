@@ -793,6 +793,7 @@ components:
         id: { type: integer }
         loanId: { type: string }
         name: { type: string }
+        fileNumber: { type: ["string", "null"] }
         fatherName: { type: ["string", "null"] }
         mobile: { type: string }
         address: { type: ["string", "null"] }
@@ -828,6 +829,7 @@ components:
         id: { type: integer }
         loanId: { type: string }
         name: { type: string }
+        fileNumber: { type: ["string", "null"] }
         fatherName: { type: ["string", "null"] }
         mobile: { type: string }
         address: { type: ["string", "null"] }
@@ -865,6 +867,7 @@ components:
       required: [name, mobile, loanAmount, emiAmount, loanStartDate, loanEndDate, emiDueDate]
       properties:
         name: { type: string }
+        fileNumber: { type: string }
         fatherName: { type: string }
         mobile: { type: string }
         address: { type: string }
@@ -890,6 +893,7 @@ components:
       type: object
       properties:
         name: { type: string }
+        fileNumber: { type: string }
         fatherName: { type: string }
         mobile: { type: string }
         address: { type: string }

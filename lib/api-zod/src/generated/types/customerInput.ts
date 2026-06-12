@@ -8,6 +8,7 @@
 
 export interface CustomerInput {
   name: string;
+  fileNumber?: string;
   fatherName?: string;
   mobile: string;
   address?: string;

@@ -28,6 +28,7 @@ import { queryClient } from "@/lib/queryClient";
 
 const customerSchema = z.object({
   name: z.string().min(2, "Name is required"),
+  fileNumber: z.string().optional(),
   fatherName: z.string().optional(),
   mobile: z.string().min(10, "Valid mobile number required"),
   address: z.string().optional(),
@@ -137,6 +138,7 @@ export default function CustomerEdit() {
     resolver: zodResolver(customerSchema),
     defaultValues: {
       name: "",
+      fileNumber: "",
       fatherName: "",
       mobile: "",
       address: "",
@@ -158,6 +160,7 @@ export default function CustomerEdit() {
     if (customer) {
       form.reset({
         name: customer.name ?? "",
+        fileNumber: (customer as any).fileNumber ?? "",
         fatherName: customer.fatherName ?? "",
         mobile: customer.mobile ?? "",
         address: customer.address ?? "",
@@ -237,6 +240,13 @@ export default function CustomerEdit() {
                 <FormItem>
                   <FormLabel>Full Name *</FormLabel>
                   <FormControl><Input placeholder="e.g. Ramesh Kumar Verma" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="fileNumber" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>File Number</FormLabel>
+                  <FormControl><Input placeholder="e.g. FILE-2026-001" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />

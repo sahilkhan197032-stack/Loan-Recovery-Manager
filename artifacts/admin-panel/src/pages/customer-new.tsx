@@ -22,6 +22,7 @@ import { downloadCustomerPDF } from "@/lib/generate-pdf";
 
 const customerSchema = z.object({
   name: z.string().min(2, "Name is required"),
+  fileNumber: z.string().optional(),
   fatherName: z.string().optional(),
   mobile: z.string().min(10, "Valid mobile number required"),
   address: z.string().optional(),
@@ -120,7 +121,7 @@ export default function CustomerNew() {
   const form = useForm<FormValues>({
     resolver: zodResolver(customerSchema),
     defaultValues: {
-      name: "", fatherName: "", mobile: "", address: "", dob: "",
+      name: "", fileNumber: "", fatherName: "", mobile: "", address: "", dob: "",
       photoUrl: "", aadhaarUrl: "", panUrl: "", signatureUrl: "",
       deviceName: "", deviceMobile: "", imeiNumber: "", cashMemoUrl: "",
       loanAmount: 0, emiAmount: 0, fullAmount: null, downPayment: null,
@@ -183,6 +184,9 @@ export default function CustomerNew() {
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField control={form.control} name="name" render={({ field }) => (
                 <FormItem><FormLabel>Full Name *</FormLabel><FormControl><Input placeholder="e.g. Ramesh Kumar Verma" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="fileNumber" render={({ field }) => (
+                <FormItem><FormLabel>File Number</FormLabel><FormControl><Input placeholder="e.g. FILE-2026-001" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="fatherName" render={({ field }) => (
                 <FormItem><FormLabel>Father's Name</FormLabel><FormControl><Input placeholder="e.g. Suresh Kumar Verma" {...field} /></FormControl><FormMessage /></FormItem>

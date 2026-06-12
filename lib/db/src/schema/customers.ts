@@ -7,6 +7,7 @@ export const customersTable = pgTable("customers", {
   id: serial("id").primaryKey(),
   loanId: text("loan_id").notNull().unique(),
   name: text("name").notNull(),
+  fileNumber: text("file_number"),
   fatherName: text("father_name"),
   mobile: text("mobile").notNull(),
   address: text("address"),

@@ -13,6 +13,8 @@ export interface CustomerDetail {
   loanId: string;
   name: string;
   /** @nullable */
+  fileNumber?: string | null;
+  /** @nullable */
   fatherName?: string | null;
   mobile: string;
   /** @nullable */

@@ -51,6 +51,8 @@ export interface Customer {
   loanId: string;
   name: string;
   /** @nullable */
+  fileNumber?: string | null;
+  /** @nullable */
   fatherName?: string | null;
   mobile: string;
   /** @nullable */
@@ -140,6 +142,8 @@ export interface CustomerDetail {
   loanId: string;
   name: string;
   /** @nullable */
+  fileNumber?: string | null;
+  /** @nullable */
   fatherName?: string | null;
   mobile: string;
   /** @nullable */
@@ -186,6 +190,7 @@ export interface CustomerDetail {
 
 export interface CustomerInput {
   name: string;
+  fileNumber?: string;
   fatherName?: string;
   mobile: string;
   address?: string;
@@ -220,6 +225,7 @@ export const CustomerUpdateStatus = {
 
 export interface CustomerUpdate {
   name?: string;
+  fileNumber?: string;
   fatherName?: string;
   mobile?: string;
   address?: string;

@@ -9,6 +9,7 @@ import type { CustomerUpdateStatus } from './customerUpdateStatus';
 
 export interface CustomerUpdate {
   name?: string;
+  fileNumber?: string;
   fatherName?: string;
   mobile?: string;
   address?: string;

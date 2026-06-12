@@ -331,6 +331,10 @@ export default function CustomerDetail() {
               <p className="font-medium">{customer.name}</p>
             </div>
             <div className="space-y-1">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">File Number</p>
+              <p className="font-medium font-mono">{(customer as any).fileNumber || "—"}</p>
+            </div>
+            <div className="space-y-1">
               <p className="text-xs text-muted-foreground uppercase tracking-wider">Father's Name</p>
               <p className="font-medium">{customer.fatherName || "—"}</p>
             </div>

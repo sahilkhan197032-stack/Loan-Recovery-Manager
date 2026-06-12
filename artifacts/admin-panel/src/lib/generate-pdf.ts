@@ -56,8 +56,9 @@ export function downloadCustomerPDF(customer: Record<string, any>): void {
     head: [],
     body: [
       ["Full Name", customer.name ?? "—", "Father's Name", customer.fatherName ?? "—"],
-      ["Mobile", customer.mobile ?? "—", "Date of Birth", customer.dob ?? "—"],
-      ["Address", customer.address ?? "—", "Recovery Agent", customer.agentName ?? "Unassigned"],
+      ["File Number", (customer as any).fileNumber ?? "—", "Mobile", customer.mobile ?? "—"],
+      ["Date of Birth", customer.dob ?? "—", "Address", customer.address ?? "—"],
+      ["Recovery Agent", customer.agentName ?? "Unassigned", "", ""],
     ],
     theme: "plain",
     columnStyles: {
