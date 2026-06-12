@@ -33,6 +33,7 @@ const customerSchema = z.object({
   mobile: z.string().min(10, "Valid mobile number required"),
   address: z.string().optional(),
   dob: z.string().optional(),
+  fileNumber: z.string().optional(),
   photoUrl: z.string().optional(),
   aadhaarUrl: z.string().optional(),
   panUrl: z.string().optional(),
@@ -143,6 +144,7 @@ export default function CustomerEdit() {
       mobile: "",
       address: "",
       dob: "",
+      fileNumber: "",
       photoUrl: "",
       aadhaarUrl: "",
       panUrl: "",
@@ -165,6 +167,7 @@ export default function CustomerEdit() {
         mobile: customer.mobile ?? "",
         address: customer.address ?? "",
         dob: customer.dob ?? "",
+        fileNumber: (customer as any).fileNumber ?? "",
         photoUrl: customer.photoUrl ?? "",
         aadhaarUrl: customer.aadhaarUrl ?? "",
         panUrl: customer.panUrl ?? "",
@@ -275,6 +278,13 @@ export default function CustomerEdit() {
                 <FormItem className="md:col-span-2">
                   <FormLabel>Full Address</FormLabel>
                   <FormControl><Input {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="fileNumber" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>File Number</FormLabel>
+                  <FormControl><Input placeholder="e.g. FILE-2024-001" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />

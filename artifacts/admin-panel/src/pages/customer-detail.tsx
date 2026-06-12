@@ -360,6 +360,14 @@ export default function CustomerDetail() {
               <p className="text-xs text-muted-foreground uppercase tracking-wider">Recovery Agent</p>
               <p className="font-medium">{customer.agentName || "Unassigned"}</p>
             </div>
+            {(customer as any).fileNumber && (
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                  <Hash className="h-3 w-3" /> File Number
+                </p>
+                <p className="font-medium font-mono">{(customer as any).fileNumber}</p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

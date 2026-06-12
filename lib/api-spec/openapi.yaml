@@ -798,6 +798,7 @@ components:
         mobile: { type: string }
         address: { type: ["string", "null"] }
         dob: { type: ["string", "null"] }
+        fileNumber: { type: ["string", "null"] }
         photoUrl: { type: ["string", "null"] }
         aadhaarUrl: { type: ["string", "null"] }
         panUrl: { type: ["string", "null"] }
@@ -834,6 +835,7 @@ components:
         mobile: { type: string }
         address: { type: ["string", "null"] }
         dob: { type: ["string", "null"] }
+        fileNumber: { type: ["string", "null"] }
         photoUrl: { type: ["string", "null"] }
         aadhaarUrl: { type: ["string", "null"] }
         panUrl: { type: ["string", "null"] }
@@ -872,6 +874,7 @@ components:
         mobile: { type: string }
         address: { type: string }
         dob: { type: string }
+        fileNumber: { type: string }
         photoUrl: { type: string }
         aadhaarUrl: { type: string }
         panUrl: { type: string }
@@ -898,6 +901,7 @@ components:
         mobile: { type: string }
         address: { type: string }
         dob: { type: string }
+        fileNumber: { type: string }
         photoUrl: { type: string }
         aadhaarUrl: { type: string }
         panUrl: { type: string }

@@ -13,6 +13,7 @@ export interface CustomerInput {
   mobile: string;
   address?: string;
   dob?: string;
+  fileNumber?: string;
   photoUrl?: string;
   aadhaarUrl?: string;
   panUrl?: string;

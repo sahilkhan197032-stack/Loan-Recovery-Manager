@@ -291,6 +291,17 @@ export default function CustomerDetailScreen() {
                 </View>
               </View>
             )}
+            {(customer as any).fileNumber && (
+              <View style={s.infoItem}>
+                <View style={s.infoIconBox}>
+                  <FIcon name="hash" size={14} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.infoLabel}>File Number</Text>
+                  <Text style={s.infoValue}>{(customer as any).fileNumber}</Text>
+                </View>
+              </View>
+            )}
           </View>
         </View>
 

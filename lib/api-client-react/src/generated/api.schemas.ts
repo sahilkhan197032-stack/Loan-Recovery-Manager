@@ -60,6 +60,8 @@ export interface Customer {
   /** @nullable */
   dob?: string | null;
   /** @nullable */
+  fileNumber?: string | null;
+  /** @nullable */
   photoUrl?: string | null;
   /** @nullable */
   aadhaarUrl?: string | null;
@@ -151,6 +153,8 @@ export interface CustomerDetail {
   /** @nullable */
   dob?: string | null;
   /** @nullable */
+  fileNumber?: string | null;
+  /** @nullable */
   photoUrl?: string | null;
   /** @nullable */
   aadhaarUrl?: string | null;
@@ -195,6 +199,7 @@ export interface CustomerInput {
   mobile: string;
   address?: string;
   dob?: string;
+  fileNumber?: string;
   photoUrl?: string;
   aadhaarUrl?: string;
   panUrl?: string;
@@ -230,6 +235,7 @@ export interface CustomerUpdate {
   mobile?: string;
   address?: string;
   dob?: string;
+  fileNumber?: string;
   photoUrl?: string;
   aadhaarUrl?: string;
   panUrl?: string;
