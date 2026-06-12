@@ -111,6 +111,13 @@ export default function Login() {
             </div>
           </CardContent>
         </Card>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          <a href="/privacy-policy" className="underline underline-offset-4 hover:text-foreground transition-colors">
+            Privacy Policy
+          </a>
+          {" · "}Ayij Microfinance Pvt. Ltd.
+        </p>
       </div>
     </div>
   );

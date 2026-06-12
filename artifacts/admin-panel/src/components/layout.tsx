@@ -17,6 +17,7 @@ import {
   UserCog,
   QrCode,
   Calculator,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/lib/queryClient";
@@ -95,6 +96,15 @@ export function Layout({ children }: { children: ReactNode }) {
           }`}>
             {isAdmin ? "Admin" : isHr ? "HR Manager" : user?.role}
           </span>
+          <div className="pt-2">
+            <a
+              href="/privacy-policy"
+              className="flex items-center gap-2 text-[11px] text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors"
+            >
+              <FileText className="h-3 w-3" />
+              Privacy Policy
+            </a>
+          </div>
         </div>
       </aside>
 
