@@ -94,28 +94,27 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
       }
     }
 
-    // Always fix cursor to a consistent position after the header
-    doc.y = headerEndY;
-
-    // ── Divider ───────────────────────────────────────────────────
-    const divY = doc.y + 6;
+    // ── Divider (pinned at fixed Y after header) ──────────────────
+    const divY = headerEndY + 4;
     doc.moveTo(60, divY).lineTo(doc.page.width - 60, divY).lineWidth(1.5).strokeColor(green).stroke();
 
-    // ── Title ─────────────────────────────────────────────────────
-    doc.moveDown(0.5);
+    // ── Title block — all at absolute coords so x/y never drift ──
+    const titleY = divY + 14;
     doc.fontSize(16).fillColor(green).font("Helvetica-Bold")
-      .text("NO OBJECTION CERTIFICATE", { align: "center", width: pageWidth, x: 60 } as any);
+      .text("NO OBJECTION CERTIFICATE", 60, titleY, { align: "center", width: pageWidth });
 
+    const certNoY = doc.y + 3;
     doc.fontSize(10).fillColor("#555").font("Helvetica")
-      .text(`Certificate No: ${noc.certificateNumber}`, { align: "center", width: pageWidth } as any);
+      .text(`Certificate No: ${noc.certificateNumber}`, 60, certNoY, { align: "center", width: pageWidth });
 
     const issueDate = formatDate(new Date().toISOString().split("T")[0]);
-    doc.text(`Date of Issue: ${issueDate}`, { align: "center", width: pageWidth } as any);
+    const dateY = doc.y + 2;
+    doc.text(`Date of Issue: ${issueDate}`, 60, dateY, { align: "center", width: pageWidth });
 
     // ── Divider ───────────────────────────────────────────────────
     const div2Y = doc.y + 10;
     doc.moveTo(60, div2Y).lineTo(doc.page.width - 60, div2Y).lineWidth(0.5).strokeColor("#ccc").stroke();
-    doc.moveDown(1.2);
+    doc.y = div2Y + 14;
 
     // ── Body text ─────────────────────────────────────────────────
     const customerRef = noc.fatherName
