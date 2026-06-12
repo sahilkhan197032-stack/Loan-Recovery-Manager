@@ -88,13 +88,18 @@ export default function CustomerDetail() {
   const { data: company, refetch: refetchCompany } = useGetCompanySettings({ query: { enabled: isAdminOrHr } as any });
   const updateCompanyMutation = useUpdateCompanySettings();
   const [showCompanyEdit, setShowCompanyEdit] = useState(false);
-  const [companyForm, setCompanyForm] = useState({ address: "", mobile: "", logoUrl: "" });
+  const [companyForm, setCompanyForm] = useState({
+    address: "", mobile: "", email: "", cinNumber: "", registrationNumber: "", logoUrl: "",
+  });
   const companyLogoRef = useRef<HTMLInputElement>(null);
 
   const openCompanyEdit = () => {
     setCompanyForm({
       address: company?.address ?? "",
       mobile: company?.mobile ?? "",
+      email: company?.email ?? "",
+      cinNumber: company?.cinNumber ?? "",
+      registrationNumber: company?.registrationNumber ?? "",
       logoUrl: company?.logoUrl ?? "",
     });
     setShowCompanyEdit(true);
@@ -107,10 +112,10 @@ export default function CustomerDetail() {
           companyName: company?.companyName ?? "Ayij Microfinance Pvt. Ltd.",
           address: companyForm.address || undefined,
           mobile: companyForm.mobile || undefined,
+          email: companyForm.email || undefined,
+          cinNumber: companyForm.cinNumber || undefined,
+          registrationNumber: companyForm.registrationNumber || undefined,
           logoUrl: companyForm.logoUrl || undefined,
-          email: company?.email ?? undefined,
-          registrationNumber: company?.registrationNumber ?? undefined,
-          cinNumber: company?.cinNumber ?? undefined,
           director1Name: company?.director1Name ?? undefined,
           director2Name: company?.director2Name ?? undefined,
           website: company?.website ?? undefined,
@@ -561,6 +566,9 @@ export default function CustomerDetail() {
                 <><ShieldCheck className="h-5 w-5 text-muted-foreground" /> No Objection Certificate (NOC)</>
               )}
             </CardTitle>
+            <p className="text-xs text-muted-foreground mt-1">
+              A <span className="font-medium text-foreground">No Objection Certificate (NOC)</span> is an official document issued by {company?.companyName || "Ayij Microfinance Pvt. Ltd."} confirming that the borrower has fully repaid the loan with no outstanding dues or liabilities.
+            </p>
           </CardHeader>
           <CardContent className="space-y-5">
             {/* ── Company Letterhead Info ── */}
@@ -585,18 +593,23 @@ export default function CustomerDetail() {
                       <ImageIcon className="h-5 w-5 text-muted-foreground" />
                     </div>
                   )}
-                  <div className="space-y-1 text-sm min-w-0">
-                    <p className="font-semibold text-foreground truncate">{company?.companyName || "Ayij Microfinance Pvt. Ltd."}</p>
-                    {company?.address ? (
-                      <p className="text-muted-foreground text-xs">{company.address}</p>
-                    ) : (
-                      <p className="text-muted-foreground/50 text-xs italic">Address not set</p>
-                    )}
-                    {company?.mobile ? (
-                      <p className="text-muted-foreground text-xs">Ph: {company.mobile}</p>
-                    ) : (
-                      <p className="text-muted-foreground/50 text-xs italic">Mobile not set</p>
-                    )}
+                  <div className="space-y-0.5 text-xs min-w-0">
+                    <p className="font-semibold text-sm text-foreground truncate">{company?.companyName || "Ayij Microfinance Pvt. Ltd."}</p>
+                    <p className={company?.address ? "text-muted-foreground" : "text-muted-foreground/40 italic"}>
+                      {company?.address || "Address not set"}
+                    </p>
+                    <p className={company?.mobile ? "text-muted-foreground" : "text-muted-foreground/40 italic"}>
+                      {company?.mobile ? `Ph: ${company.mobile}` : "Mobile not set"}
+                    </p>
+                    <p className={company?.email ? "text-muted-foreground" : "text-muted-foreground/40 italic"}>
+                      {company?.email ? `Email: ${company.email}` : "Email not set"}
+                    </p>
+                    <p className={company?.cinNumber ? "text-muted-foreground" : "text-muted-foreground/40 italic"}>
+                      {company?.cinNumber ? `CIN: ${company.cinNumber}` : "CIN not set"}
+                    </p>
+                    <p className={company?.registrationNumber ? "text-muted-foreground" : "text-muted-foreground/40 italic"}>
+                      {company?.registrationNumber ? `Reg. No.: ${company.registrationNumber}` : "Registration No. not set"}
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -633,23 +646,49 @@ export default function CustomerDetail() {
                     </div>
                   </div>
 
-                  {/* Address */}
-                  <div className="space-y-1">
-                    <Label className="text-xs">Company Address</Label>
-                    <Input className="h-8 text-sm" placeholder="e.g. 123 Main Street, City, State - 400001"
-                      value={companyForm.address}
-                      onChange={(e) => setCompanyForm(f => ({ ...f, address: e.target.value }))} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* Address — full width */}
+                    <div className="sm:col-span-2 space-y-1">
+                      <Label className="text-xs">Company Address</Label>
+                      <Input className="h-8 text-sm" placeholder="e.g. 123 Main Street, City, State – 400001"
+                        value={companyForm.address}
+                        onChange={(e) => setCompanyForm(f => ({ ...f, address: e.target.value }))} />
+                    </div>
+
+                    {/* Mobile */}
+                    <div className="space-y-1">
+                      <Label className="text-xs">Phone / Mobile No.</Label>
+                      <Input className="h-8 text-sm" placeholder="+91 98765 43210"
+                        value={companyForm.mobile}
+                        onChange={(e) => setCompanyForm(f => ({ ...f, mobile: e.target.value }))} />
+                    </div>
+
+                    {/* Email */}
+                    <div className="space-y-1">
+                      <Label className="text-xs">Email ID</Label>
+                      <Input className="h-8 text-sm" type="email" placeholder="info@company.com"
+                        value={companyForm.email}
+                        onChange={(e) => setCompanyForm(f => ({ ...f, email: e.target.value }))} />
+                    </div>
+
+                    {/* CIN */}
+                    <div className="space-y-1">
+                      <Label className="text-xs">CIN Number</Label>
+                      <Input className="h-8 text-sm" placeholder="e.g. U65929MH2020PTC123456"
+                        value={companyForm.cinNumber}
+                        onChange={(e) => setCompanyForm(f => ({ ...f, cinNumber: e.target.value }))} />
+                    </div>
+
+                    {/* Registration No. */}
+                    <div className="space-y-1">
+                      <Label className="text-xs">Registration Number</Label>
+                      <Input className="h-8 text-sm" placeholder="e.g. MH-12345"
+                        value={companyForm.registrationNumber}
+                        onChange={(e) => setCompanyForm(f => ({ ...f, registrationNumber: e.target.value }))} />
+                    </div>
                   </div>
 
-                  {/* Mobile */}
-                  <div className="space-y-1">
-                    <Label className="text-xs">Company Mobile / Phone</Label>
-                    <Input className="h-8 text-sm" placeholder="e.g. +91 98765 43210"
-                      value={companyForm.mobile}
-                      onChange={(e) => setCompanyForm(f => ({ ...f, mobile: e.target.value }))} />
-                  </div>
-
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 pt-1">
                     <Button size="sm" className="h-8 gap-1.5 bg-primary hover:bg-primary/90"
                       onClick={handleSaveCompany} disabled={updateCompanyMutation.isPending}>
                       <Save className="h-3.5 w-3.5" /> {updateCompanyMutation.isPending ? "Saving…" : "Save"}
