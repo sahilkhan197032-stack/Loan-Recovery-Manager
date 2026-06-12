@@ -9,6 +9,7 @@ import collectionsRouter from "./collections";
 import dashboardRouter from "./dashboard";
 import reportsRouter from "./reports";
 import paymentMethodsRouter from "./payment-methods";
+import companySettingsRouter from "./company-settings";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(collectionsRouter);
 router.use(dashboardRouter);
 router.use(reportsRouter);
 router.use(paymentMethodsRouter);
+router.use(companySettingsRouter);
 
 export default router;

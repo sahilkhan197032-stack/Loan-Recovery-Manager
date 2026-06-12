@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound } from "lucide-react";
+import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useGetCompanySettings, useUpdateCompanySettings } from "@workspace/api-client-react";
 
 function generatePassword(): string {
   const digits = Math.floor(1000 + Math.random() * 9000);
@@ -17,27 +18,67 @@ function generatePassword(): string {
 export default function Settings() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const isAdmin = (user?.role as string) === "admin";
 
-  // Change password state
+  // ── Company Profile ──────────────────────────────────────────
+  const { data: company, isLoading: companyLoading } = useGetCompanySettings();
+  const updateCompany = useUpdateCompanySettings();
+  const [companyForm, setCompanyForm] = useState({
+    companyName: "",
+    mobile: "",
+    email: "",
+    registrationNumber: "",
+    address: "",
+    website: "",
+  });
+  const [companyDirty, setCompanyDirty] = useState(false);
+
+  useEffect(() => {
+    if (company) {
+      setCompanyForm({
+        companyName: company.companyName ?? "",
+        mobile: company.mobile ?? "",
+        email: company.email ?? "",
+        registrationNumber: company.registrationNumber ?? "",
+        address: company.address ?? "",
+        website: company.website ?? "",
+      });
+    }
+  }, [company]);
+
+  const handleCompanyChange = (field: string, value: string) => {
+    setCompanyForm((f) => ({ ...f, [field]: value }));
+    setCompanyDirty(true);
+  };
+
+  const handleCompanySave = async () => {
+    if (!companyForm.companyName.trim()) {
+      toast({ variant: "destructive", title: "Company name is required" });
+      return;
+    }
+    try {
+      await updateCompany.mutateAsync({
+        data: {
+          companyName: companyForm.companyName.trim(),
+          mobile: companyForm.mobile.trim() || undefined,
+          email: companyForm.email.trim() || undefined,
+          registrationNumber: companyForm.registrationNumber.trim() || undefined,
+          address: companyForm.address.trim() || undefined,
+          website: companyForm.website.trim() || undefined,
+        },
+      });
+      setCompanyDirty(false);
+      toast({ title: "Company profile saved" });
+    } catch {
+      toast({ variant: "destructive", title: "Failed to save company profile" });
+    }
+  };
+
+  // ── Change Password ─────────────────────────────────────────
   const [currentPwd, setCurrentPwd] = useState("");
   const [newPwd, setNewPwd] = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
   const [changingPwd, setChangingPwd] = useState(false);
-
-  // Create HR state
-  const [hrName, setHrName] = useState("");
-  const [hrUsername, setHrUsername] = useState("");
-  const [hrPassword, setHrPassword] = useState(generatePassword());
-  const [creatingHr, setCreatingHr] = useState(false);
-  const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [hrCreated, setHrCreated] = useState<{ username: string; password: string } | null>(null);
-
-  const copyToClipboard = (text: string, field: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 2000);
-    });
-  };
 
   const handleChangePassword = async () => {
     if (!currentPwd || !newPwd || !confirmPwd) {
@@ -45,7 +86,7 @@ export default function Settings() {
       return;
     }
     if (newPwd !== confirmPwd) {
-      toast({ variant: "destructive", title: "Passwords don't match", description: "New password and confirm must be the same." });
+      toast({ variant: "destructive", title: "Passwords don't match" });
       return;
     }
     if (newPwd.length < 6) {
@@ -64,13 +105,28 @@ export default function Settings() {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Failed");
       }
-      toast({ title: "Password changed", description: "Your password has been updated successfully." });
+      toast({ title: "Password changed successfully" });
       setCurrentPwd(""); setNewPwd(""); setConfirmPwd("");
     } catch (e: any) {
       toast({ variant: "destructive", title: "Error", description: e.message || "Current password may be incorrect." });
     } finally {
       setChangingPwd(false);
     }
+  };
+
+  // ── Create HR User ──────────────────────────────────────────
+  const [hrName, setHrName] = useState("");
+  const [hrUsername, setHrUsername] = useState("");
+  const [hrPassword, setHrPassword] = useState(generatePassword());
+  const [creatingHr, setCreatingHr] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [hrCreated, setHrCreated] = useState<{ username: string; password: string } | null>(null);
+
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    });
   };
 
   const handleCreateHr = async () => {
@@ -102,176 +158,251 @@ export default function Settings() {
 
   return (
     <div className="space-y-8 max-w-2xl">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your account and system configuration</p>
-      </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+          <p className="text-muted-foreground mt-1">Manage your account and system configuration</p>
+        </div>
 
-      {/* Current Account Info */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            Current Account
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex items-center justify-between py-2 border-b">
-            <div>
-              <p className="text-xs text-muted-foreground">Full Name</p>
-              <p className="font-medium">{user?.name || "—"}</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between py-2 border-b">
-            <div>
-              <p className="text-xs text-muted-foreground">Username / Login ID</p>
-              <p className="font-mono font-semibold">{user?.username}</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between py-2">
-            <div>
-              <p className="text-xs text-muted-foreground">Role</p>
-              <Badge variant="default" className="bg-primary mt-1">
-                {(user?.role as string) === "admin" ? "Administrator" : (user?.role as string) === "hr" ? "HR Manager" : user?.role}
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+        {/* Company Profile — admin only */}
+        {isAdmin && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-primary" />
+                Company Profile
+              </CardTitle>
+              <CardDescription>
+                Your company details used across the system
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {companyLoading ? (
+                <p className="text-sm text-muted-foreground">Loading…</p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2 space-y-1.5">
+                      <Label>Company Name <span className="text-destructive">*</span></Label>
+                      <Input
+                        placeholder="e.g. Ayij Microfinance Pvt. Ltd."
+                        value={companyForm.companyName}
+                        onChange={(e) => handleCompanyChange("companyName", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Mobile Number</Label>
+                      <Input
+                        placeholder="+91 98765 43210"
+                        value={companyForm.mobile}
+                        onChange={(e) => handleCompanyChange("mobile", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Email ID</Label>
+                      <Input
+                        type="email"
+                        placeholder="info@ayijmicrofinance.com"
+                        value={companyForm.email}
+                        onChange={(e) => handleCompanyChange("email", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Registration Number</Label>
+                      <Input
+                        placeholder="CIN / NBFC Reg. No."
+                        value={companyForm.registrationNumber}
+                        onChange={(e) => handleCompanyChange("registrationNumber", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Website</Label>
+                      <Input
+                        placeholder="https://ayijmicrofinance.com"
+                        value={companyForm.website}
+                        onChange={(e) => handleCompanyChange("website", e.target.value)}
+                      />
+                    </div>
+                    <div className="sm:col-span-2 space-y-1.5">
+                      <Label>Address</Label>
+                      <Input
+                        placeholder="Office address"
+                        value={companyForm.address}
+                        onChange={(e) => handleCompanyChange("address", e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleCompanySave}
+                    disabled={updateCompany.isPending || !companyDirty}
+                  >
+                    {updateCompany.isPending ? "Saving…" : "Save Company Profile"}
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
-      {/* Change Password */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-primary" />
-            Change Password
-          </CardTitle>
-          <CardDescription>Update your login password</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>Current Password</Label>
-            <Input
-              type="password"
-              placeholder="Enter current password"
-              value={currentPwd}
-              onChange={(e) => setCurrentPwd(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>New Password</Label>
-            <Input
-              type="password"
-              placeholder="Minimum 6 characters"
-              value={newPwd}
-              onChange={(e) => setNewPwd(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Confirm New Password</Label>
-            <Input
-              type="password"
-              placeholder="Repeat new password"
-              value={confirmPwd}
-              onChange={(e) => setConfirmPwd(e.target.value)}
-            />
-          </div>
-          <Button onClick={handleChangePassword} disabled={changingPwd}>
-            {changingPwd ? "Updating…" : "Change Password"}
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Create HR User — admin only */}
-      {(user?.role as string) === "admin" && (
+        {/* Current Account Info */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-primary" />
-              Create HR Account
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              Current Account
             </CardTitle>
-            <CardDescription>
-              HR users can view customers, collections, and reports but cannot manage agents.
-            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between py-2 border-b">
+              <div>
+                <p className="text-xs text-muted-foreground">Full Name</p>
+                <p className="font-medium">{user?.name || "—"}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between py-2 border-b">
+              <div>
+                <p className="text-xs text-muted-foreground">Username / Login ID</p>
+                <p className="font-mono font-semibold">{user?.username}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between py-2">
+              <div>
+                <p className="text-xs text-muted-foreground">Role</p>
+                <Badge variant="default" className="bg-primary mt-1">
+                  {(user?.role as string) === "admin" ? "Administrator" : (user?.role as string) === "hr" ? "HR Manager" : user?.role}
+                </Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Change Password */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-primary" />
+              Change Password
+            </CardTitle>
+            <CardDescription>Update your login password</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Full Name</Label>
+              <Label>Current Password</Label>
               <Input
-                placeholder="HR Manager name"
-                value={hrName}
-                onChange={(e) => setHrName(e.target.value)}
+                type="password"
+                placeholder="Enter current password"
+                value={currentPwd}
+                onChange={(e) => setCurrentPwd(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Username (Login ID)</Label>
+              <Label>New Password</Label>
               <Input
-                placeholder="e.g. hr.manager"
-                value={hrUsername}
-                onChange={(e) => setHrUsername(e.target.value)}
-                autoCapitalize="none"
+                type="password"
+                placeholder="Minimum 6 characters"
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Password</Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  value={hrPassword}
-                  onChange={(e) => setHrPassword(e.target.value)}
-                  className="font-mono"
-                />
-                <Button variant="outline" size="icon" onClick={() => setHrPassword(generatePassword())} title="Generate new">
-                  <RefreshCw className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" onClick={() => copyToClipboard(hrPassword, "hrpwd")} title="Copy">
-                  {copiedField === "hrpwd" ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
-                </Button>
-              </div>
+              <Label>Confirm New Password</Label>
+              <Input
+                type="password"
+                placeholder="Repeat new password"
+                value={confirmPwd}
+                onChange={(e) => setConfirmPwd(e.target.value)}
+              />
             </div>
-
-            {hrCreated && (
-              <div className="rounded-lg bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 p-4 space-y-2">
-                <p className="text-sm font-semibold text-green-800 dark:text-green-300">HR account created!</p>
-                <p className="text-xs">
-                  Username: <code className="font-mono font-bold">{hrCreated.username}</code>
-                </p>
-                <p className="text-xs">
-                  Password: <code className="font-mono font-bold">{hrCreated.password}</code>
-                </p>
-                <p className="text-xs text-amber-700 dark:text-amber-400">Save these credentials — password cannot be retrieved later.</p>
-              </div>
-            )}
-
-            <Separator />
-            <Button onClick={handleCreateHr} disabled={creatingHr}>
-              {creatingHr ? "Creating…" : "Create HR Account"}
+            <Button onClick={handleChangePassword} disabled={changingPwd}>
+              {changingPwd ? "Updating…" : "Change Password"}
             </Button>
           </CardContent>
         </Card>
-      )}
 
-      {/* Credentials Reference */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">System Credentials Reference</CardTitle>
-          <CardDescription>Default login credentials for the system</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <div className="rounded-md bg-muted/60 p-4 space-y-2 font-mono text-xs">
-            <p className="font-sans text-xs text-muted-foreground uppercase tracking-wide mb-3">Admin Panel</p>
-            <p>Admin: <strong>admin</strong> / <strong>admin123</strong></p>
-            <Separator className="my-2" />
-            <p className="font-sans text-xs text-muted-foreground uppercase tracking-wide mb-3">Agent Mobile App</p>
-            <p>rajan / <strong>agent123</strong></p>
-            <p>priya / <strong>agent123</strong></p>
-            <p>mohan / <strong>agent123</strong></p>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            New agents get auto-generated credentials when created via the Agents page.
-            Their login ID and password are shown at creation time.
-          </p>
-        </CardContent>
-      </Card>
+        {/* Create HR User — admin only */}
+        {isAdmin && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <UserPlus className="h-4 w-4 text-primary" />
+                Create HR Account
+              </CardTitle>
+              <CardDescription>
+                HR users can view customers, collections, and reports but cannot manage agents.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-1.5">
+                <Label>Full Name</Label>
+                <Input
+                  placeholder="HR Manager name"
+                  value={hrName}
+                  onChange={(e) => setHrName(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Username (Login ID)</Label>
+                <Input
+                  placeholder="e.g. hr.manager"
+                  value={hrUsername}
+                  onChange={(e) => setHrUsername(e.target.value)}
+                  autoCapitalize="none"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Password</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={hrPassword}
+                    onChange={(e) => setHrPassword(e.target.value)}
+                    className="font-mono"
+                  />
+                  <Button variant="outline" size="icon" onClick={() => setHrPassword(generatePassword())} title="Generate new">
+                    <RefreshCw className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="icon" onClick={() => copyToClipboard(hrPassword, "hrpwd")} title="Copy">
+                    {copiedField === "hrpwd" ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+
+              {hrCreated && (
+                <div className="rounded-lg bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 p-4 space-y-2">
+                  <p className="text-sm font-semibold text-green-800 dark:text-green-300">HR account created!</p>
+                  <p className="text-xs">Username: <code className="font-mono font-bold">{hrCreated.username}</code></p>
+                  <p className="text-xs">Password: <code className="font-mono font-bold">{hrCreated.password}</code></p>
+                  <p className="text-xs text-amber-700 dark:text-amber-400">Save these credentials — password cannot be retrieved later.</p>
+                </div>
+              )}
+
+              <Separator />
+              <Button onClick={handleCreateHr} disabled={creatingHr}>
+                {creatingHr ? "Creating…" : "Create HR Account"}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Credentials Reference */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">System Credentials Reference</CardTitle>
+            <CardDescription>Default login credentials for the system</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <div className="rounded-md bg-muted/60 p-4 space-y-2 font-mono text-xs">
+              <p className="font-sans text-xs text-muted-foreground uppercase tracking-wide mb-3">Admin Panel</p>
+              <p>Admin: <strong>admin</strong> / <strong>admin123</strong></p>
+              <Separator className="my-2" />
+              <p className="font-sans text-xs text-muted-foreground uppercase tracking-wide mb-3">Agent Mobile App</p>
+              <p>rajan / <strong>agent123</strong></p>
+              <p>priya / <strong>agent123</strong></p>
+              <p>mohan / <strong>agent123</strong></p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              New agents get auto-generated credentials when created via the Agents page.
+            </p>
+          </CardContent>
+        </Card>
     </div>
   );
 }

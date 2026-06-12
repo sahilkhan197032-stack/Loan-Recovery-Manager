@@ -17,6 +17,48 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Get company profile settings
+ */
+export const GetCompanySettingsResponse = zod.object({
+  "id": zod.number(),
+  "companyName": zod.string(),
+  "mobile": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "registrationNumber": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "logoUrl": zod.string().nullish(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update company profile settings (admin only)
+ */
+export const UpdateCompanySettingsBody = zod.object({
+  "companyName": zod.string(),
+  "mobile": zod.string().optional(),
+  "email": zod.string().optional(),
+  "registrationNumber": zod.string().optional(),
+  "address": zod.string().optional(),
+  "website": zod.string().optional(),
+  "logoUrl": zod.string().optional()
+})
+
+export const UpdateCompanySettingsResponse = zod.object({
+  "id": zod.number(),
+  "companyName": zod.string(),
+  "mobile": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "registrationNumber": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "logoUrl": zod.string().nullish(),
+  "updatedAt": zod.string()
+})
+
+
+/**
  * @summary Login (admin or agent)
  */
 export const LoginBody = zod.object({

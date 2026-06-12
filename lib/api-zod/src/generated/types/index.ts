@@ -17,6 +17,8 @@ export * from './assignCustomerInput';
 export * from './authResponse';
 export * from './collection';
 export * from './collectionTrendPoint';
+export * from './companySettings';
+export * from './companySettingsInput';
 export * from './customer';
 export * from './customerDetail';
 export * from './customerDetailStatus';

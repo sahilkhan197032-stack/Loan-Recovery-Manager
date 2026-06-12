@@ -40,6 +40,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  /company-settings:
+    get:
+      operationId: getCompanySettings
+      tags: [auth]
+      summary: Get company profile settings
+      responses:
+        "200":
+          description: Company settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanySettings"
+    put:
+      operationId: updateCompanySettings
+      tags: [auth]
+      summary: Update company profile settings (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanySettingsInput"
+      responses:
+        "200":
+          description: Updated company settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanySettings"
+        "403":
+          description: Forbidden
+
   /auth/login:
     post:
       operationId: login
@@ -1066,6 +1098,32 @@ components:
         totalPaid: { type: number }
         totalDue: { type: number }
         totalPending: { type: number }
+
+    CompanySettings:
+      type: object
+      required: [id, companyName, updatedAt]
+      properties:
+        id: { type: integer }
+        companyName: { type: string }
+        mobile: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        registrationNumber: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        logoUrl: { type: ["string", "null"] }
+        updatedAt: { type: string }
+
+    CompanySettingsInput:
+      type: object
+      required: [companyName]
+      properties:
+        companyName: { type: string }
+        mobile: { type: string }
+        email: { type: string }
+        registrationNumber: { type: string }
+        address: { type: string }
+        website: { type: string }
+        logoUrl: { type: string }
 
     HrUser:
       type: object

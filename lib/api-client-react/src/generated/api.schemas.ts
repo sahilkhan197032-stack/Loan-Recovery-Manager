@@ -437,6 +437,34 @@ export interface CustomerStatement {
   totalPending: number;
 }
 
+export interface CompanySettings {
+  id: number;
+  companyName: string;
+  /** @nullable */
+  mobile?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  registrationNumber?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  website?: string | null;
+  /** @nullable */
+  logoUrl?: string | null;
+  updatedAt: string;
+}
+
+export interface CompanySettingsInput {
+  companyName: string;
+  mobile?: string;
+  email?: string;
+  registrationNumber?: string;
+  address?: string;
+  website?: string;
+  logoUrl?: string;
+}
+
 export interface HrUser {
   id: number;
   username: string;
