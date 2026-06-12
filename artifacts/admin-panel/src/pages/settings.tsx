@@ -6,10 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X, Trash2, Loader2, Usb, ScanLine } from "lucide-react";
+import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useGetCompanySettings, useUpdateCompanySettings } from "@workspace/api-client-react";
-import { detectRDDevice, captureFingerprint, type RDDeviceInfo } from "@/lib/rdservice";
 
 function generatePassword(): string {
   const digits = Math.floor(1000 + Math.random() * 9000);
@@ -126,103 +125,6 @@ export default function Settings() {
     } finally {
       setChangingPwd(false);
     }
-  };
-
-  // ── RD Service (Mantra / Morpho hardware) — admin only ───────
-  const [rdCreds, setRdCreds] = useState<Array<{
-    id: number; deviceName: string | null; deviceModel: string | null; quality: number | null; createdAt: string;
-  }>>([]);
-  const [rdCredsLoading, setRdCredsLoading] = useState(false);
-  const [rdDetecting, setRdDetecting] = useState(false);
-  const [rdDetectedDevice, setRdDetectedDevice] = useState<RDDeviceInfo | null>(null);
-  const [rdCapturing, setRdCapturing] = useState(false);
-  const [rdStatus, setRdStatus] = useState("");
-  const [rdDeviceName, setRdDeviceName] = useState("");
-  const [rdDeletingId, setRdDeletingId] = useState<number | null>(null);
-
-  const loadRdCreds = async () => {
-    setRdCredsLoading(true);
-    try {
-      const res = await fetch("/api/auth/rdservice/credentials", { credentials: "include" });
-      if (res.ok) setRdCreds(await res.json());
-    } catch {}
-    finally { setRdCredsLoading(false); }
-  };
-
-  useEffect(() => { if (isAdmin) loadRdCreds(); }, [isAdmin]);
-
-  const handleDetectRdDevice = async () => {
-    setRdDetecting(true);
-    setRdDetectedDevice(null);
-    setRdStatus("Searching for device…");
-    try {
-      const device = await detectRDDevice();
-      if (!device) {
-        setRdStatus("not_found");
-        return;
-      }
-      setRdDetectedDevice(device);
-      setRdStatus(`${device.brand} ${device.model} ready`);
-      toast({ title: `${device.brand} ${device.model} detected`, description: `Serial: ${device.serialNo}` });
-    } catch (e: any) {
-      setRdStatus("");
-      toast({ variant: "destructive", title: "Detection failed", description: e.message });
-    } finally {
-      setRdDetecting(false);
-    }
-  };
-
-  const handleRdEnroll = async () => {
-    if (!rdDetectedDevice) {
-      toast({ variant: "destructive", title: "No device detected", description: "Click 'Detect Device' first." });
-      return;
-    }
-    setRdCapturing(true);
-    setRdStatus("Place your finger on the scanner…");
-    try {
-      const capture = await captureFingerprint(rdDetectedDevice);
-      if (capture.quality < 30) {
-        toast({ variant: "destructive", title: "Poor quality", description: `Score ${capture.quality}/100. Try with a clean, dry finger.` });
-        setRdStatus("Poor quality — try again");
-        return;
-      }
-      setRdStatus("Saving fingerprint…");
-      const res = await fetch("/api/auth/rdservice/enroll", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          isoTemplate: capture.isoTemplate,
-          deviceName: rdDeviceName.trim() || undefined,
-          deviceModel: `${rdDetectedDevice.brand} ${rdDetectedDevice.model}`,
-          quality: capture.quality,
-        }),
-      });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        throw new Error(d.error || "Enrolment failed");
-      }
-      toast({ title: "Fingerprint enrolled!", description: `Quality: ${capture.quality}/100` });
-      setRdDeviceName("");
-      setRdStatus(`${rdDetectedDevice.brand} ${rdDetectedDevice.model} ready`);
-      await loadRdCreds();
-    } catch (e: any) {
-      setRdStatus("Enrolment failed — try again");
-      toast({ variant: "destructive", title: "Enrolment failed", description: e.message });
-    } finally {
-      setRdCapturing(false);
-    }
-  };
-
-  const handleDeleteRdCred = async (id: number) => {
-    setRdDeletingId(id);
-    try {
-      const res = await fetch(`/api/auth/rdservice/credentials/${id}`, { method: "DELETE", credentials: "include" });
-      if (!res.ok) throw new Error("Delete failed");
-      setRdCreds((p) => p.filter((c) => c.id !== id));
-      toast({ title: "Fingerprint removed" });
-    } catch { toast({ variant: "destructive", title: "Failed to remove" }); }
-    finally { setRdDeletingId(null); }
   };
 
   // ── Create HR User ──────────────────────────────────────────
@@ -512,121 +414,6 @@ export default function Settings() {
             </Button>
           </CardContent>
         </Card>
-
-        {/* Hardware Fingerprint (RD Service) — admin only */}
-        {isAdmin && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Usb className="h-4 w-4 text-primary" />
-                Hardware Fingerprint (RD Service)
-              </CardTitle>
-              <CardDescription>
-                Enrol your Mantra MFS100, Morpho MSO, Startek, or any standard RD Service fingerprint scanner for passwordless login
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Enrolled list */}
-              {rdCredsLoading ? (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Loading enrolled fingers…
-                </div>
-              ) : rdCreds.length > 0 ? (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium">Enrolled fingerprints</p>
-                  {rdCreds.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between rounded-lg border px-3 py-2.5 bg-muted/30">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <ScanLine className="h-4 w-4 text-primary shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {c.deviceName || "Unnamed"}{c.deviceModel ? <span className="text-muted-foreground font-normal"> — {c.deviceModel}</span> : null}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Quality {c.quality ?? "—"}/100 · {new Date(c.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                          </p>
-                        </div>
-                      </div>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive shrink-0"
-                        onClick={() => handleDeleteRdCred(c.id)} disabled={rdDeletingId === c.id}>
-                        {rdDeletingId === c.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  ))}
-                  <Separator />
-                </div>
-              ) : (
-                <div className="rounded-lg border border-dashed px-4 py-5 text-center">
-                  <ScanLine className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-                  <p className="text-sm text-muted-foreground">No hardware fingerprints enrolled yet</p>
-                </div>
-              )}
-
-              {/* Device detection + enrol */}
-              <div className="space-y-3">
-                {rdDetectedDevice ? (
-                  <div className="flex items-center gap-2 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20 px-3 py-2">
-                    <div className="h-2 w-2 rounded-full bg-green-500 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-green-800 dark:text-green-300">{rdDetectedDevice.brand} {rdDetectedDevice.model}</p>
-                      <p className="text-xs text-green-700/70 dark:text-green-400/70">S/N: {rdDetectedDevice.serialNo} · Port {rdDetectedDevice.port}</p>
-                    </div>
-                    <Button variant="ghost" size="sm" className="ml-auto text-xs shrink-0" onClick={handleDetectRdDevice} disabled={rdDetecting}>
-                      Re-scan
-                    </Button>
-                  </div>
-                ) : (
-                  <Button variant="outline" className="gap-2 w-full sm:w-auto" onClick={handleDetectRdDevice} disabled={rdDetecting || rdCapturing}>
-                    {rdDetecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Usb className="h-4 w-4" />}
-                    {rdDetecting ? "Searching…" : "Detect Device"}
-                  </Button>
-                )}
-
-                {rdStatus === "not_found" && !rdDetectedDevice && (
-                  <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 space-y-2 text-sm">
-                    <p className="font-medium text-destructive">Device not detected on ports 11100 – 11201, 4500, 8005</p>
-                    <p className="text-muted-foreground text-xs">Follow these steps then click <strong>Detect Device</strong> again:</p>
-                    <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-                      <li>Plug the Mantra / Morpho USB scanner into this computer</li>
-                      <li>Install the <strong>RD Service</strong> software for your device (Mantra MFS100, Morpho MSO, Startek FM220U, etc.)</li>
-                      <li>Open the RD Service application and confirm it shows <em>"Running"</em> in the system tray</li>
-                      <li>If using a company network, temporarily disable firewall rules blocking <code>localhost</code></li>
-                    </ol>
-                  </div>
-                )}
-
-                {rdStatus && rdStatus !== "not_found" && !rdDetectedDevice && (
-                  <p className="text-xs text-muted-foreground">{rdStatus}</p>
-                )}
-
-                {rdDetectedDevice && (
-                  <div className="space-y-2">
-                    <div className="space-y-1.5">
-                      <Label>Fingerprint name <span className="text-muted-foreground text-xs font-normal">(optional)</span></Label>
-                      <Input placeholder='e.g. "Right index"' value={rdDeviceName}
-                        onChange={(e) => setRdDeviceName(e.target.value)} disabled={rdCapturing} />
-                    </div>
-                    <Button onClick={handleRdEnroll} disabled={rdCapturing} className="gap-2">
-                      {rdCapturing ? (
-                        <><Loader2 className="h-4 w-4 animate-spin" />{rdStatus || "Capturing…"}</>
-                      ) : (
-                        <><ScanLine className="h-4 w-4" />Scan & Enrol Finger</>
-                      )}
-                    </Button>
-                    {rdCapturing && (
-                      <p className="text-xs text-primary animate-pulse">{rdStatus}</p>
-                    )}
-                  </div>
-                )}
-
-                <p className="text-xs text-muted-foreground">
-                  Supports Mantra MFS100, Morpho MSO 1300/1350, Startek FM220U, and any standard RD Service device.
-                  The RD Service application must be installed and running on this machine.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
         {/* Create HR User — admin only */}
         {isAdmin && (

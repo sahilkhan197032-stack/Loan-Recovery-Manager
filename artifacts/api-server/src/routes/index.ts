@@ -11,13 +11,11 @@ import reportsRouter from "./reports";
 import paymentMethodsRouter from "./payment-methods";
 import companySettingsRouter from "./company-settings";
 import nocRouter from "./noc";
-import rdserviceRouter from "./rdservice";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
-router.use(rdserviceRouter);
 router.use(hrRouter);
 router.use(customersRouter);
 router.use(emisRouter);

@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLogin } from "@workspace/api-client-react";
-import { detectRDDevice, captureFingerprint, type RDDeviceInfo } from "@/lib/rdservice";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -16,7 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ScanLine, Usb } from "lucide-react";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -26,8 +23,6 @@ const loginSchema = z.object({
 export default function Login() {
   const { toast } = useToast();
   const loginMutation = useLogin();
-  const [rdLoading, setRdLoading] = useState(false);
-  const [rdStatus, setRdStatus] = useState<string>("");
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -38,9 +33,7 @@ export default function Login() {
     loginMutation.mutate(
       { data: values },
       {
-        onSuccess: async () => {
-          window.location.href = "/";
-        },
+        onSuccess: () => { window.location.href = "/"; },
         onError: () => {
           toast({
             variant: "destructive",
@@ -50,60 +43,6 @@ export default function Login() {
         },
       }
     );
-  }
-
-  async function handleRDLogin() {
-    setRdLoading(true);
-    setRdStatus("Detecting device…");
-    let device: RDDeviceInfo | null = null;
-    try {
-      device = await detectRDDevice();
-      if (!device) {
-        toast({
-          variant: "destructive",
-          title: "Device not found",
-          description: "No Mantra / Morpho RD Service detected. Ensure the device is plugged in and the RD Service is running.",
-        });
-        return;
-      }
-
-      setRdStatus(`${device.brand} ${device.model} detected. Place finger…`);
-      const capture = await captureFingerprint(device);
-
-      if (capture.quality < 30) {
-        toast({
-          variant: "destructive",
-          title: "Poor fingerprint quality",
-          description: `Quality score ${capture.quality}/100. Please try again with a clean, dry finger.`,
-        });
-        return;
-      }
-
-      setRdStatus("Verifying…");
-      const username = form.getValues("username").trim();
-      const verifyRes = await fetch("/api/auth/rdservice/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ isoTemplate: capture.isoTemplate, username: username || undefined }),
-      });
-
-      if (!verifyRes.ok) {
-        const d = await verifyRes.json().catch(() => ({}));
-        throw new Error(d.error || "Fingerprint not recognised");
-      }
-
-      window.location.href = "/";
-    } catch (e: any) {
-      toast({
-        variant: "destructive",
-        title: "Hardware Fingerprint Failed",
-        description: e.message || "Verification failed. Try again or use password.",
-      });
-    } finally {
-      setRdLoading(false);
-      setRdStatus("");
-    }
   }
 
   return (
@@ -164,39 +103,6 @@ export default function Login() {
                 </Button>
               </form>
             </Form>
-
-            <div className="relative my-2">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-muted" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">or login with fingerprint</span>
-              </div>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full gap-2"
-              onClick={handleRDLogin}
-              disabled={rdLoading}
-            >
-              {rdLoading
-                ? <Loader2 className="h-4 w-4 animate-spin" />
-                : <Usb className="h-4 w-4 text-primary" />
-              }
-              {rdLoading
-                ? <span className="flex items-center gap-1.5">
-                    <ScanLine className="h-3.5 w-3.5 animate-pulse text-primary" />
-                    {rdStatus || "Detecting…"}
-                  </span>
-                : "Mantra / Morpho Fingerprint Scanner"
-              }
-            </Button>
-
-            <p className="text-xs text-center text-muted-foreground">
-              Enter username above to use your registered fingerprint
-            </p>
 
             <div className="mt-2 rounded-md bg-muted/60 p-3 text-xs text-muted-foreground space-y-1">
               <p className="font-semibold text-foreground/70">Default credentials</p>

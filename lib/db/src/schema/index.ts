@@ -5,4 +5,3 @@ export * from "./emis";
 export * from "./payment-methods";
 export * from "./company-settings";
 export * from "./noc";
-export * from "./rd-credentials";
