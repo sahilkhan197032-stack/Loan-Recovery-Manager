@@ -73,8 +73,10 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
       doc.fontSize(17).fillColor(green).font("Helvetica-Bold")
         .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", textX, headerStartY + 4, { width: textW });
       if (subLines.length > 0) {
-        doc.fontSize(8.5).fillColor("#444").font("Helvetica")
-          .text(subLines.join("  |  "), textX, doc.y + 3, { width: textW });
+        doc.fontSize(8.5).fillColor("#444").font("Helvetica");
+        for (const line of subLines) {
+          doc.text(line, textX, doc.y + 2, { width: textW });
+        }
       }
       // Move cursor below the logo row
       doc.y = Math.max(doc.y, headerStartY + logoSize) + 8;
@@ -83,8 +85,10 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
       doc.fontSize(20).fillColor(green).font("Helvetica-Bold")
         .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", 60, headerStartY, { align: "center", width: pageWidth });
       if (subLines.length > 0) {
-        doc.fontSize(9).fillColor("#444").font("Helvetica")
-          .text(subLines.join("  |  "), 60, doc.y + 4, { align: "center", width: pageWidth });
+        doc.fontSize(9).fillColor("#444").font("Helvetica");
+        for (const line of subLines) {
+          doc.text(line, 60, doc.y + 2, { align: "center", width: pageWidth });
+        }
       }
     }
 
