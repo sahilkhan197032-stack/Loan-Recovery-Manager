@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLogin } from "@workspace/api-client-react";
-import { startAuthentication } from "@simplewebauthn/browser";
 import { detectRDDevice, captureFingerprint, type RDDeviceInfo } from "@/lib/rdservice";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Fingerprint, Loader2, ScanLine, Usb } from "lucide-react";
+import { Loader2, ScanLine, Usb } from "lucide-react";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -27,7 +26,6 @@ const loginSchema = z.object({
 export default function Login() {
   const { toast } = useToast();
   const loginMutation = useLogin();
-  const [fingerprintLoading, setFingerprintLoading] = useState(false);
   const [rdLoading, setRdLoading] = useState(false);
   const [rdStatus, setRdStatus] = useState<string>("");
 
@@ -54,55 +52,6 @@ export default function Login() {
     );
   }
 
-  // ── WebAuthn (built-in biometric) ────────────────────────────────────────
-  async function handleFingerprint() {
-    setFingerprintLoading(true);
-    try {
-      const username = form.getValues("username").trim();
-      const beginRes = await fetch("/api/auth/webauthn/login/begin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(username ? { username } : {}),
-      });
-      if (!beginRes.ok) {
-        const d = await beginRes.json().catch(() => ({}));
-        throw new Error(d.error || "Failed to start fingerprint login");
-      }
-      const options = await beginRes.json();
-      let credential;
-      try {
-        credential = await startAuthentication({ optionsJSON: options });
-      } catch (e: any) {
-        if (e.name === "NotAllowedError") {
-          toast({ variant: "destructive", title: "Cancelled", description: "Authentication was cancelled." });
-          return;
-        }
-        throw e;
-      }
-      const finishRes = await fetch("/api/auth/webauthn/login/finish", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ credential }),
-      });
-      if (!finishRes.ok) {
-        const d = await finishRes.json().catch(() => ({}));
-        throw new Error(d.error || "Fingerprint verification failed");
-      }
-      window.location.href = "/";
-    } catch (e: any) {
-      toast({
-        variant: "destructive",
-        title: "Fingerprint Login Failed",
-        description: e.message || "Could not verify. Please use password.",
-      });
-    } finally {
-      setFingerprintLoading(false);
-    }
-  }
-
-  // ── RD Service (Mantra / Morpho hardware device) ─────────────────────────
   async function handleRDLogin() {
     setRdLoading(true);
     setRdStatus("Detecting device…");
@@ -113,7 +62,7 @@ export default function Login() {
         toast({
           variant: "destructive",
           title: "Device not found",
-          description: "No Mantra / Morpho RD Service detected on this machine. Ensure the device is plugged in and the RD Service is running.",
+          description: "No Mantra / Morpho RD Service detected. Ensure the device is plugged in and the RD Service is running.",
         });
         return;
       }
@@ -221,32 +170,16 @@ export default function Login() {
                 <div className="w-full border-t border-muted" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">or login with biometric</span>
+                <span className="bg-card px-2 text-muted-foreground">or login with fingerprint</span>
               </div>
             </div>
 
-            {/* WebAuthn — built-in sensor (laptop / phone) */}
             <Button
               type="button"
               variant="outline"
               className="w-full gap-2"
-              onClick={handleFingerprint}
-              disabled={fingerprintLoading || rdLoading}
-            >
-              {fingerprintLoading
-                ? <Loader2 className="h-4 w-4 animate-spin" />
-                : <Fingerprint className="h-4 w-4 text-primary" />
-              }
-              {fingerprintLoading ? "Verifying…" : "Device Fingerprint / Face ID"}
-            </Button>
-
-            {/* RD Service — Mantra / Morpho hardware scanner */}
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full gap-2 relative"
               onClick={handleRDLogin}
-              disabled={fingerprintLoading || rdLoading}
+              disabled={rdLoading}
             >
               {rdLoading
                 ? <Loader2 className="h-4 w-4 animate-spin" />

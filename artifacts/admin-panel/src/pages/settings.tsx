@@ -6,21 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X, Fingerprint, Trash2, Loader2, Usb, ScanLine } from "lucide-react";
+import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X, Trash2, Loader2, Usb, ScanLine } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useGetCompanySettings, useUpdateCompanySettings } from "@workspace/api-client-react";
-import { startRegistration } from "@simplewebauthn/browser";
 import { detectRDDevice, captureFingerprint, type RDDeviceInfo } from "@/lib/rdservice";
 
 function generatePassword(): string {
   const digits = Math.floor(1000 + Math.random() * 9000);
   return `Ayij@${digits}`;
-}
-
-interface StoredCredential {
-  id: number;
-  deviceName: string | null;
-  createdAt: string;
 }
 
 export default function Settings() {
@@ -132,93 +125,6 @@ export default function Settings() {
       toast({ variant: "destructive", title: "Error", description: e.message || "Current password may be incorrect." });
     } finally {
       setChangingPwd(false);
-    }
-  };
-
-  // ── Fingerprint (WebAuthn) — admin only ──────────────────────
-  const [credentials, setCredentials] = useState<StoredCredential[]>([]);
-  const [credsLoading, setCredsLoading] = useState(false);
-  const [registeringFp, setRegisteringFp] = useState(false);
-  const [newDeviceName, setNewDeviceName] = useState("");
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-
-  const loadCredentials = async () => {
-    setCredsLoading(true);
-    try {
-      const res = await fetch("/api/auth/webauthn/credentials", { credentials: "include" });
-      if (res.ok) setCredentials(await res.json());
-    } catch {}
-    finally { setCredsLoading(false); }
-  };
-
-  useEffect(() => {
-    if (isAdmin) loadCredentials();
-  }, [isAdmin]);
-
-  const handleRegisterFingerprint = async () => {
-    setRegisteringFp(true);
-    try {
-      const beginRes = await fetch("/api/auth/webauthn/register/begin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
-      if (!beginRes.ok) {
-        const d = await beginRes.json().catch(() => ({}));
-        throw new Error(d.error || "Failed to start registration");
-      }
-      const options = await beginRes.json();
-
-      let credential;
-      try {
-        credential = await startRegistration({ optionsJSON: options });
-      } catch (e: any) {
-        if (e.name === "NotAllowedError") {
-          toast({ variant: "destructive", title: "Cancelled", description: "Fingerprint registration was cancelled." });
-          return;
-        }
-        if (e.name === "InvalidStateError") {
-          toast({ variant: "destructive", title: "Already registered", description: "This device is already registered." });
-          return;
-        }
-        throw e;
-      }
-
-      const finishRes = await fetch("/api/auth/webauthn/register/finish", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ credential, deviceName: newDeviceName.trim() || undefined }),
-      });
-      if (!finishRes.ok) {
-        const d = await finishRes.json().catch(() => ({}));
-        throw new Error(d.error || "Verification failed");
-      }
-
-      toast({ title: "Fingerprint registered!", description: "You can now login with your fingerprint." });
-      setNewDeviceName("");
-      await loadCredentials();
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Registration failed", description: e.message || "Could not register fingerprint." });
-    } finally {
-      setRegisteringFp(false);
-    }
-  };
-
-  const handleDeleteCredential = async (id: number) => {
-    setDeletingId(id);
-    try {
-      const res = await fetch(`/api/auth/webauthn/credentials/${id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("Delete failed");
-      setCredentials((prev) => prev.filter((c) => c.id !== id));
-      toast({ title: "Fingerprint removed" });
-    } catch {
-      toast({ variant: "destructive", title: "Failed to remove fingerprint" });
-    } finally {
-      setDeletingId(null);
     }
   };
 
