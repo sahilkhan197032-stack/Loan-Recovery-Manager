@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2 } from "lucide-react";
+import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useGetCompanySettings, useUpdateCompanySettings } from "@workspace/api-client-react";
 
@@ -33,8 +33,10 @@ export default function Settings() {
     director2Name: "",
     address: "",
     website: "",
+    logoUrl: "",
   });
   const [companyDirty, setCompanyDirty] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (company) {
@@ -48,6 +50,7 @@ export default function Settings() {
         director2Name: company.director2Name ?? "",
         address: company.address ?? "",
         website: company.website ?? "",
+        logoUrl: company.logoUrl ?? "",
       });
     }
   }, [company]);
@@ -74,6 +77,7 @@ export default function Settings() {
           director2Name: companyForm.director2Name.trim() || undefined,
           address: companyForm.address.trim() || undefined,
           website: companyForm.website.trim() || undefined,
+          logoUrl: companyForm.logoUrl || undefined,
         },
       });
       setCompanyDirty(false);
@@ -189,6 +193,66 @@ export default function Settings() {
                 <p className="text-sm text-muted-foreground">Loading…</p>
               ) : (
                 <>
+                  {/* Logo upload */}
+                  <div className="space-y-2">
+                    <Label>Company Logo</Label>
+                    <div className="flex items-center gap-4">
+                      {companyForm.logoUrl ? (
+                        <div className="relative">
+                          <img
+                            src={companyForm.logoUrl}
+                            alt="Company logo"
+                            className="h-16 w-16 rounded-lg object-contain border bg-white p-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => { handleCompanyChange("logoUrl", ""); }}
+                            className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="h-16 w-16 rounded-lg border-2 border-dashed flex items-center justify-center text-muted-foreground bg-muted/30">
+                          <ImagePlus className="h-6 w-6" />
+                        </div>
+                      )}
+                      <div className="space-y-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => logoInputRef.current?.click()}
+                          className="gap-2"
+                        >
+                          <ImagePlus className="h-4 w-4" />
+                          {companyForm.logoUrl ? "Change Logo" : "Upload Logo"}
+                        </Button>
+                        <p className="text-xs text-muted-foreground">PNG, JPG up to 2 MB. Shown on NOC PDF.</p>
+                        <input
+                          ref={logoInputRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/jpg,image/webp"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (file.size > 2 * 1024 * 1024) {
+                              toast({ variant: "destructive", title: "File too large", description: "Max 2 MB." });
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              handleCompanyChange("logoUrl", reader.result as string);
+                            };
+                            reader.readAsDataURL(file);
+                            e.target.value = "";
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2 space-y-1.5">
                       <Label>Company Name <span className="text-destructive">*</span></Label>

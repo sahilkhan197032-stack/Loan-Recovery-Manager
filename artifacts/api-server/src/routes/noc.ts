@@ -24,6 +24,20 @@ function generateCertNumber(id: number): string {
 }
 
 async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof companySettingsTable.$inferSelect): Promise<Buffer> {
+  // ── Fetch logo before entering the PDFDocument Promise ────────
+  let logoBuffer: Buffer | null = null;
+  if (company.logoUrl) {
+    try {
+      if (company.logoUrl.startsWith("data:")) {
+        const base64Part = company.logoUrl.split(",")[1];
+        if (base64Part) logoBuffer = Buffer.from(base64Part, "base64");
+      } else if (company.logoUrl.startsWith("http")) {
+        const res = await fetch(company.logoUrl);
+        if (res.ok) logoBuffer = Buffer.from(await res.arrayBuffer());
+      }
+    } catch { /* ignore logo errors — PDF still generates without it */ }
+  }
+
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ margin: 60, size: "A4" });
     const chunks: Buffer[] = [];
@@ -39,10 +53,6 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
     doc.rect(44, 44, doc.page.width - 88, doc.page.height - 88).lineWidth(0.5).strokeColor(green).stroke();
 
     // ── Company letterhead ────────────────────────────────────────
-    doc.moveDown(0.5);
-    doc.fontSize(20).fillColor(green).font("Helvetica-Bold")
-      .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", 60, 60, { align: "center", width: pageWidth });
-
     const subLines: string[] = [];
     if (company.address) subLines.push(company.address);
     if (company.mobile) subLines.push(`Ph: ${company.mobile}`);
@@ -50,8 +60,33 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
     if (company.cinNumber) subLines.push(`CIN: ${company.cinNumber}`);
     if (company.registrationNumber) subLines.push(`Reg. No.: ${company.registrationNumber}`);
 
-    doc.fontSize(9).fillColor("#444").font("Helvetica")
-      .text(subLines.join("  |  "), 60, doc.y + 4, { align: "center", width: pageWidth });
+    const headerStartY = 62;
+    if (logoBuffer) {
+      // Logo left + company text right
+      const logoSize = 64;
+      const logoX = 65;
+      const textX = logoX + logoSize + 14;
+      const textW = doc.page.width - textX - 60;
+      try {
+        doc.image(logoBuffer, logoX, headerStartY, { width: logoSize, height: logoSize, cover: [logoSize, logoSize] });
+      } catch { /* skip if image format unreadable */ }
+      doc.fontSize(17).fillColor(green).font("Helvetica-Bold")
+        .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", textX, headerStartY + 4, { width: textW });
+      if (subLines.length > 0) {
+        doc.fontSize(8.5).fillColor("#444").font("Helvetica")
+          .text(subLines.join("  |  "), textX, doc.y + 3, { width: textW });
+      }
+      // Move cursor below the logo row
+      doc.y = Math.max(doc.y, headerStartY + logoSize) + 8;
+    } else {
+      // Centered layout (no logo)
+      doc.fontSize(20).fillColor(green).font("Helvetica-Bold")
+        .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", 60, headerStartY, { align: "center", width: pageWidth });
+      if (subLines.length > 0) {
+        doc.fontSize(9).fillColor("#444").font("Helvetica")
+          .text(subLines.join("  |  "), 60, doc.y + 4, { align: "center", width: pageWidth });
+      }
+    }
 
     // ── Divider ───────────────────────────────────────────────────
     const divY = doc.y + 10;
