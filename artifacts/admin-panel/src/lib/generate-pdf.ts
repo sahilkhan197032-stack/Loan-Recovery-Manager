@@ -10,8 +10,30 @@ const ordinal = (n: number) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
-export function downloadCustomerPDF(customer: Record<string, any>): void {
+async function loadImageAsDataUrl(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { mode: "cors" });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadCustomerPDF(customer: Record<string, any>): Promise<void> {
   const doc = new jsPDF();
+
+  // Pre-load photo if available
+  let photoDataUrl: string | null = null;
+  if (customer.photoUrl) {
+    photoDataUrl = await loadImageAsDataUrl(customer.photoUrl);
+  }
 
   // Header bar
   doc.setFillColor(26, 122, 74);
@@ -51,9 +73,15 @@ export function downloadCustomerPDF(customer: Record<string, any>): void {
   doc.setTextColor(0, 0, 0);
   y += 16;
 
+  // Photo dimensions — passport-style box on right side
+  const PHOTO_X = 162;
+  const PHOTO_Y = y;
+  const PHOTO_W = 34;
+  const PHOTO_H = 42;
+
   // ── Personal Information ──
   doc.setFillColor(230, 230, 230);
-  doc.rect(14, y, 182, 7, "F");
+  doc.rect(14, y, photoDataUrl ? 144 : 182, 7, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.text("PERSONAL INFORMATION", 16, y + 5);
@@ -69,14 +97,38 @@ export function downloadCustomerPDF(customer: Record<string, any>): void {
       ["Recovery Agent", customer.agentName ?? "Unassigned", "", ""],
     ],
     theme: "plain",
+    tableWidth: photoDataUrl ? 144 : 182,
+    margin: { left: 14, right: photoDataUrl ? 52 : 14 },
     columnStyles: {
       0: { cellWidth: 33, fontStyle: "bold", textColor: [80, 80, 80], fontSize: 8 },
       1: { cellWidth: 57, fontSize: 8 },
       2: { cellWidth: 33, fontStyle: "bold", textColor: [80, 80, 80], fontSize: 8 },
-      3: { cellWidth: 57, fontSize: 8 },
+      3: { cellWidth: 21, fontSize: 8 },
     },
     styles: { cellPadding: 2.5 },
   });
+
+  // Draw photo after personal info table is laid out
+  if (photoDataUrl) {
+    // Border rect
+    doc.setDrawColor(200, 200, 200);
+    doc.setLineWidth(0.3);
+    doc.rect(PHOTO_X, PHOTO_Y, PHOTO_W, PHOTO_H);
+    try {
+      doc.addImage(photoDataUrl, PHOTO_X, PHOTO_Y, PHOTO_W, PHOTO_H);
+    } catch {
+      // If image fails to render, show placeholder text
+      doc.setFontSize(7);
+      doc.setTextColor(150, 150, 150);
+      doc.text("Photo", PHOTO_X + PHOTO_W / 2, PHOTO_Y + PHOTO_H / 2, { align: "center" });
+      doc.setTextColor(0, 0, 0);
+    }
+    // "Photo" label below
+    doc.setFontSize(7);
+    doc.setTextColor(100, 100, 100);
+    doc.text("Customer Photo", PHOTO_X + PHOTO_W / 2, PHOTO_Y + PHOTO_H + 4, { align: "center" });
+    doc.setTextColor(0, 0, 0);
+  }
 
   y = (doc as any).lastAutoTable.finalY + 8;
 

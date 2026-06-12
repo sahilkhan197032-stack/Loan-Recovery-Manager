@@ -332,7 +332,7 @@ export default function CustomerNew() {
               <Button
                 variant="outline"
                 className="w-full gap-2 border-primary text-primary hover:bg-primary/5"
-                onClick={() => createdCustomer && downloadCustomerPDF(createdCustomer)}
+                onClick={() => createdCustomer && void downloadCustomerPDF(createdCustomer)}
               >
                 <Download className="h-4 w-4" />
                 Download Customer PDF

@@ -247,7 +247,7 @@ export default function CustomerDetail() {
         </div>
         <div className="flex items-center gap-2">
           {isAdminOrHr && (
-            <Button variant="outline" onClick={() => downloadCustomerPDF(customer as Record<string, any>)}>
+            <Button variant="outline" onClick={() => void downloadCustomerPDF(customer as Record<string, any>)}>
               <Download className="mr-2 h-4 w-4" /> Download PDF
             </Button>
           )}
