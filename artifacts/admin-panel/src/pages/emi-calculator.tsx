@@ -5,9 +5,9 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calculator, RotateCcw, IndianRupee, Percent, Clock } from "lucide-react";
 
-function calcEMI(principal: number, annualRate: number, tenureMonths: number) {
-  if (!principal || !annualRate || !tenureMonths) return null;
-  const r = annualRate / 12 / 100;
+function calcEMI(principal: number, monthlyRate: number, tenureMonths: number) {
+  if (!principal || !monthlyRate || !tenureMonths) return null;
+  const r = monthlyRate / 100;
   if (r === 0) {
     const emi = principal / tenureMonths;
     return { emi, total: principal, interest: 0, principal };
@@ -29,7 +29,7 @@ const INR = (n: number) =>
 
 export default function EmiCalculator() {
   const [principal, setPrincipal] = useState("100000");
-  const [rate, setRate] = useState("12");
+  const [rate, setRate] = useState("2");
   const [tenure, setTenure] = useState("12");
 
   const result = useMemo(
@@ -89,22 +89,22 @@ export default function EmiCalculator() {
 
             {/* Interest Rate */}
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Annual Interest Rate</Label>
+              <Label className="text-sm font-medium">Monthly Interest Rate</Label>
               <div className="relative">
                 <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   className="pl-9 text-base font-semibold h-11"
                   type="number"
                   min="0"
-                  step="0.1"
-                  placeholder="e.g. 12"
+                  step="0.01"
+                  placeholder="e.g. 2"
                   value={rate}
                   onChange={(e) => setRate(e.target.value)}
                 />
               </div>
               {rate && (
                 <p className="text-xs text-muted-foreground">
-                  Monthly: {(Number(rate) / 12).toFixed(3)}%
+                  Annual equivalent: {(Number(rate) * 12).toFixed(1)}%
                 </p>
               )}
             </div>
