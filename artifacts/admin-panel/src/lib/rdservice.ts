@@ -8,8 +8,8 @@
  *
  * Supported device families:
  *   Mantra MFS100 (port 11100, /mfs100/capture)
+ *   Morpho MSO 1300/1350/1300 E3 (port 11100, /rd/info + /rd/capture)
  *   Mantra / Generic RD Service (port 11100, /rd/info + /rd/capture)
- *   Morpho MSO (port 11100, /rd/info + /rd/capture)
  *   Startek FM220U (port 11100, /capture)
  */
 
@@ -29,15 +29,22 @@ export interface CaptureResult {
   bitmapData?: string; // base64 BMP preview (optional)
 }
 
+// Morpho MSO 1300 E3 / MSO 1350 always use 11100; others may vary
 const PORTS = [11100, 11101, 11200, 11201, 4500, 4501, 8005, 8000, 8080, 9000];
 const HOSTS = ["127.0.0.1", "localhost"];
 
-const RD_INFO_XML = `<?xml version="1.0"?><DeviceInfo ver="1.0"/>`;
+// Several Morpho MSO versions accept both forms
+const RD_INFO_XMLS = [
+  `<?xml version="1.0"?><DeviceInfo ver="1.0"/>`,
+  `<DeviceInfo ver="1.0"/>`,
+  `<DeviceInfo/>`,
+  ``,
+];
 
 async function tryFetch(
   url: string,
   options?: RequestInit,
-  timeout = 2000,
+  timeout = 2500,
 ): Promise<Response | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
@@ -51,11 +58,33 @@ async function tryFetch(
   }
 }
 
+function parseRDInfoXml(xml: string, port: number): RDDeviceInfo {
+  const model =
+    xml.match(/mi="([^"]+)"/)?.[1] ??
+    xml.match(/Model="([^"]+)"/i)?.[1] ??
+    "MSO Device";
+  const serial =
+    xml.match(/dc="([^"]+)"/)?.[1] ??
+    xml.match(/SerialNo="([^"]+)"/i)?.[1] ??
+    "—";
+  const dpId =
+    xml.match(/dpId="([^"]+)"/)?.[1] ??
+    xml.match(/dp="([^"]+)"/)?.[1] ?? "";
+  const brand = dpId.toLowerCase().includes("morpho") || dpId.toLowerCase().includes("idemia")
+    ? "Morpho"
+    : dpId.toLowerCase().includes("mantra")
+      ? "Mantra"
+      : dpId.toLowerCase().includes("secugen")
+        ? "SecuGen"
+        : "RD Service";
+  return { brand, model, serialNo: serial, port, endpoint: "rdservice" };
+}
+
 /** Detect any connected RD Service device and return info. */
 export async function detectRDDevice(): Promise<RDDeviceInfo | null> {
   for (const host of HOSTS) {
     for (const port of PORTS) {
-      // 1. Try Mantra MFS100 SDK endpoint
+      // 1. Try Mantra MFS100 SDK endpoint (JSON)
       const mfs100 = await tryFetch(`http://${host}:${port}/mfs100/info`);
       if (mfs100?.ok) {
         try {
@@ -70,27 +99,39 @@ export async function detectRDDevice(): Promise<RDDeviceInfo | null> {
         } catch {}
       }
 
-      // 2. Try standard RD Service info (Mantra / Morpho)
-      const rdRes = await tryFetch(`http://${host}:${port}/rd/info`, {
-        method: "POST",
-        headers: { "Content-Type": "text/xml" },
-        body: RD_INFO_XML,
-      });
-      if (rdRes?.ok) {
-        const xml = await rdRes.text().catch(() => "");
-        const model = xml.match(/mi="([^"]+)"/)?.[1] ?? "RD Device";
-        const serial = xml.match(/dc="([^"]+)"/)?.[1] ?? "—";
-        const dpId = xml.match(/dpId="([^"]+)"/)?.[1] ?? "";
-        const brand = dpId.toLowerCase().includes("morpho")
-          ? "Morpho"
-          : dpId.toLowerCase().includes("mantra")
-            ? "Mantra"
-            : "RD Service";
-        return { brand, model, serialNo: serial, port, endpoint: "rdservice" };
+      // 2. Try Morpho MSO / standard UIDAI RD Service — GET first (MSO 1300 E3 supports it)
+      const rdGet = await tryFetch(`http://${host}:${port}/rd/info`, { method: "GET" });
+      if (rdGet?.ok) {
+        const xml = await rdGet.text().catch(() => "");
+        if (xml.includes("DeviceInfo") || xml.includes("dpId") || xml.includes("mi=")) {
+          return parseRDInfoXml(xml, port);
+        }
       }
 
-      // 3. Try Startek / generic capture endpoint
-      const stRes = await tryFetch(`http://${host}:${port}/`, { method: "GET" });
+      // 3. Try POST with multiple XML body formats (Morpho MSO 1300 E3 / MSO 1350 / Mantra)
+      for (const body of RD_INFO_XMLS) {
+        for (const contentType of ["text/xml", "application/xml"]) {
+          const rdPost = await tryFetch(`http://${host}:${port}/rd/info`, {
+            method: "POST",
+            headers: { "Content-Type": contentType },
+            body,
+          });
+          if (rdPost?.ok) {
+            const xml = await rdPost.text().catch(() => "");
+            return parseRDInfoXml(xml, port);
+          }
+        }
+      }
+
+      // 4. Try Morpho MSO device-info endpoint used by some SDK versions
+      const morphoInfo = await tryFetch(`http://${host}:${port}/morphodeviceinfo`);
+      if (morphoInfo?.ok) {
+        const xml = await morphoInfo.text().catch(() => "");
+        return parseRDInfoXml(xml || `<DeviceInfo mi="MSO 1300 E3"/>`, port);
+      }
+
+      // 5. Try Startek / generic capture endpoint
+      const stRes = await tryFetch(`http://${host}:${port}/capture`, { method: "GET" });
       if (stRes?.ok) {
         return { brand: "Startek / Generic", model: "Biometric Device", serialNo: "—", port, endpoint: "startek" };
       }
