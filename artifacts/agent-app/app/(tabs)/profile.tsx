@@ -12,7 +12,7 @@ import {
   Modal,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import * as Haptics from "expo-haptics";
 import { useGetMe, useListCustomers, useListCollections, useLogout } from "@workspace/api-client-react";
 import { useAuthContext } from "@/context/AuthContext";
@@ -134,11 +134,11 @@ export default function ProfileScreen() {
           <Text style={s.name}>{me?.name ?? "Agent"}</Text>
           <Text style={s.username}>@{me?.username}</Text>
           <View style={s.idBadge}>
-            <Feather name="credit-card" size={12} color={colors.primary} />
+            <FIcon name="credit-card" size={12} color={colors.primary} />
             <Text style={s.idText}>ID: {me?.username?.toUpperCase() ?? "—"}</Text>
           </View>
           <View style={s.roleBadge}>
-            <Feather name="shield" size={12} color={colors.primary} />
+            <FIcon name="shield" size={12} color={colors.primary} />
             <Text style={s.roleText}>{roleLabel}</Text>
           </View>
         </View>
@@ -164,7 +164,7 @@ export default function ProfileScreen() {
         <View style={s.menuCard}>
           <View style={s.menuItem}>
             <View style={s.menuIconBox}>
-              <Feather name="user" size={18} color={colors.primary} />
+              <FIcon name="user" size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Full Name</Text>
@@ -174,7 +174,7 @@ export default function ProfileScreen() {
           <View style={s.menuDivider} />
           <View style={s.menuItem}>
             <View style={s.menuIconBox}>
-              <Feather name="at-sign" size={18} color={colors.primary} />
+              <FIcon name="at-sign" size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Username / Login ID</Text>
@@ -184,7 +184,7 @@ export default function ProfileScreen() {
           <View style={s.menuDivider} />
           <View style={s.menuItem}>
             <View style={s.menuIconBox}>
-              <Feather name="tag" size={18} color={colors.primary} />
+              <FIcon name="tag" size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Role</Text>
@@ -194,13 +194,13 @@ export default function ProfileScreen() {
           <View style={s.menuDivider} />
           <TouchableOpacity style={s.menuItem} onPress={() => setShowChangePwd(true)} activeOpacity={0.7}>
             <View style={s.menuIconBox}>
-              <Feather name="lock" size={18} color={colors.primary} />
+              <FIcon name="lock" size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Security</Text>
               <Text style={s.menuValue}>Change Password</Text>
             </View>
-            <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+            <FIcon name="chevron-right" size={16} color={colors.mutedForeground} />
           </TouchableOpacity>
         </View>
 
@@ -208,7 +208,7 @@ export default function ProfileScreen() {
         <View style={s.menuCard}>
           <View style={s.menuItem}>
             <View style={s.menuIconBox}>
-              <Feather name="info" size={18} color={colors.primary} />
+              <FIcon name="info" size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Version</Text>
@@ -218,7 +218,7 @@ export default function ProfileScreen() {
           <View style={s.menuDivider} />
           <View style={s.menuItem}>
             <View style={s.menuIconBox}>
-              <Feather name="shield" size={18} color={colors.primary} />
+              <FIcon name="shield" size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.menuLabel}>Organization</Text>
@@ -236,7 +236,7 @@ export default function ProfileScreen() {
           {loggingOut ? (
             <ActivityIndicator size="small" color={colors.destructive} />
           ) : (
-            <Feather name="log-out" size={18} color={colors.destructive} />
+            <FIcon name="log-out" size={18} color={colors.destructive} />
           )}
           <Text style={[s.logoutText, { color: colors.destructive }]}>
             {loggingOut ? "Logging out..." : "Logout"}
@@ -254,7 +254,7 @@ export default function ProfileScreen() {
         >
           <View style={s.modalOverlay}>
             <View style={[s.modalBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Feather name="log-out" size={32} color={colors.destructive} style={{ marginBottom: 12 }} />
+              <FIcon name="log-out" size={32} color={colors.destructive} style={{ marginBottom: 12 }} />
               <Text style={[s.modalTitle, { color: colors.foreground }]}>Logout</Text>
               <Text style={[s.modalMsg, { color: colors.mutedForeground }]}>
                 Are you sure you want to logout?
@@ -290,7 +290,7 @@ export default function ProfileScreen() {
       >
         <View style={s.modalOverlay}>
           <View style={[s.modalBox, { backgroundColor: colors.card, borderColor: colors.border, width: 340 }]}>
-            <Feather name="lock" size={28} color={colors.primary} style={{ marginBottom: 12 }} />
+            <FIcon name="lock" size={28} color={colors.primary} style={{ marginBottom: 12 }} />
             <Text style={[s.modalTitle, { color: colors.foreground }]}>Change Password</Text>
             <View style={{ width: "100%", gap: 12, marginBottom: 20 }}>
               <View>

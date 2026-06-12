@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import { useGetMe, useListCollections } from "@workspace/api-client-react";
 import type { Collection } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
@@ -22,7 +22,7 @@ function CollectionItem({ item, colors }: { item: Collection; colors: ReturnType
     <View style={s.card}>
       <View style={s.row}>
         <View style={s.iconBox}>
-          <Feather name="check-circle" size={20} color={colors.success} />
+          <FIcon name="check-circle" size={20} color={colors.success} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.customerName} numberOfLines={1}>
@@ -187,7 +187,7 @@ export default function CollectionsScreen() {
           renderItem={({ item }) => <CollectionItem item={item} colors={colors} />}
           ListEmptyComponent={
             <View style={s.empty}>
-              <Feather name="inbox" size={40} color={colors.mutedForeground} />
+              <FIcon name="inbox" size={40} color={colors.mutedForeground} />
               <Text style={s.emptyTitle}>No collections</Text>
               <Text style={s.emptyText}>No collections recorded for this period.</Text>
             </View>

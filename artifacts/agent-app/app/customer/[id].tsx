@@ -13,7 +13,7 @@ import {
   Dimensions,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import { useGetCustomer } from "@workspace/api-client-react";
 import type { Emi } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
@@ -30,7 +30,7 @@ function EmiRow({
   colors: ReturnType<typeof useColors>;
   onCollect: (emiId: number) => void;
 }) {
-  const statusColors: Record<string, { bg: string; color: string; icon: keyof typeof Feather.glyphMap }> = {
+  const statusColors: Record<string, { bg: string; color: string; icon: string }> = {
     paid: { bg: colors.successLight, color: colors.success, icon: "check-circle" },
     overdue: { bg: colors.overdueLight, color: colors.overdue, icon: "alert-circle" },
     pending: { bg: colors.warningLight, color: colors.warning, icon: "clock" },
@@ -45,7 +45,7 @@ function EmiRow({
         <View style={s.top}>
           <Text style={s.emiNum}>EMI #{emi.emiNumber}</Text>
           <View style={[s.badge, { backgroundColor: sc.bg }]}>
-            <Feather name={sc.icon} size={11} color={sc.color} />
+            <FIcon name={sc.icon} size={11} color={sc.color} />
             <Text style={[s.badgeText, { color: sc.color }]}>
               {emi.status.charAt(0).toUpperCase() + emi.status.slice(1)}
             </Text>
@@ -140,7 +140,7 @@ export default function CustomerDetailScreen() {
   if (!customer) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
-        <Feather name="user-x" size={40} color={colors.mutedForeground} />
+        <FIcon name="user-x" size={40} color={colors.mutedForeground} />
         <Text style={{ color: colors.foreground, fontFamily: "Inter_500Medium", marginTop: 12 }}>Customer not found</Text>
       </View>
     );
@@ -180,7 +180,7 @@ export default function CustomerDetailScreen() {
         {/* Hero Header */}
         <View style={[s.heroHeader, { paddingTop: topPad + 16 }]}>
           <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-            <Feather name="arrow-left" size={22} color={colors.primaryForeground} />
+            <FIcon name="arrow-left" size={22} color={colors.primaryForeground} />
           </TouchableOpacity>
 
           {hasPhoto ? (
@@ -211,7 +211,7 @@ export default function CustomerDetailScreen() {
             onPress={() => Linking.openURL(`https://wa.me/91${mobile.replace(/\D/g, "")}?text=${encodeURIComponent(smsBody)}`)}
             activeOpacity={0.82}
           >
-            <Feather name="message-circle" size={20} color="#fff" />
+            <FIcon name="message-circle" size={20} color="#fff" />
             <Text style={s.actionBtnText}>WhatsApp</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -219,7 +219,7 @@ export default function CustomerDetailScreen() {
             onPress={() => Linking.openURL(`tel:${mobile}`)}
             activeOpacity={0.82}
           >
-            <Feather name="phone-call" size={20} color="#fff" />
+            <FIcon name="phone-call" size={20} color="#fff" />
             <Text style={s.actionBtnText}>Call</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -227,7 +227,7 @@ export default function CustomerDetailScreen() {
             onPress={() => Linking.openURL(buildSmsUrl(mobile, smsBody))}
             activeOpacity={0.82}
           >
-            <Feather name="message-square" size={20} color="#fff" />
+            <FIcon name="message-square" size={20} color="#fff" />
             <Text style={s.actionBtnText}>SMS</Text>
           </TouchableOpacity>
         </View>
@@ -238,7 +238,7 @@ export default function CustomerDetailScreen() {
           <View style={s.infoRow}>
             <View style={s.infoItem}>
               <View style={s.infoIconBox}>
-                <Feather name="phone" size={14} color={colors.primary} />
+                <FIcon name="phone" size={14} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.infoLabel}>Mobile</Text>
@@ -248,7 +248,7 @@ export default function CustomerDetailScreen() {
             {(customer as any).dob && (
               <View style={s.infoItem}>
                 <View style={s.infoIconBox}>
-                  <Feather name="calendar" size={14} color={colors.primary} />
+                  <FIcon name="calendar" size={14} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.infoLabel}>Date of Birth</Text>
@@ -261,7 +261,7 @@ export default function CustomerDetailScreen() {
             {customer.address && (
               <View style={s.infoItem}>
                 <View style={s.infoIconBox}>
-                  <Feather name="map-pin" size={14} color={colors.primary} />
+                  <FIcon name="map-pin" size={14} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.infoLabel}>Address</Text>
@@ -272,7 +272,7 @@ export default function CustomerDetailScreen() {
             {(customer as any).agentName && (
               <View style={s.infoItem}>
                 <View style={s.infoIconBox}>
-                  <Feather name="user-check" size={14} color={colors.primary} />
+                  <FIcon name="user-check" size={14} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.infoLabel}>Assigned Agent</Text>
@@ -380,7 +380,7 @@ export default function CustomerDetailScreen() {
             onPress={() => router.push(`/collect/${overdueEmiList[0].id}`)}
             activeOpacity={0.85}
           >
-            <Feather name="alert-circle" size={18} color="#fff" />
+            <FIcon name="alert-circle" size={18} color="#fff" />
             <Text style={s.quickCollectText}>
               Collect Overdue EMI #{overdueEmiList[0].emiNumber} · ₹{Number(overdueEmiList[0].amount).toLocaleString("en-IN")}
             </Text>
@@ -437,7 +437,7 @@ export default function CustomerDetailScreen() {
       >
         <View style={s.docViewerOverlay}>
           <TouchableOpacity style={s.docViewerClose} onPress={() => setDocViewer(null)} activeOpacity={0.8}>
-            <Feather name="x" size={24} color="#fff" />
+            <FIcon name="x" size={24} color="#fff" />
           </TouchableOpacity>
           {docViewer && (
             <>

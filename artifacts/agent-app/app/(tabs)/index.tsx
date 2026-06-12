@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import { useGetMe, useListOverdueEmis, useListCustomers, useGetDashboardSummary } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,7 +25,7 @@ function StatCard({
 }: {
   label: string;
   value: string | number;
-  icon: keyof typeof Feather.glyphMap;
+  icon: string;
   color: string;
   bg: string;
   colors: ReturnType<typeof useColors>;
@@ -33,7 +33,7 @@ function StatCard({
   return (
     <View style={[cardStyles.root, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={[cardStyles.iconBox, { backgroundColor: bg }]}>
-        <Feather name={icon} size={20} color={color} />
+        <FIcon name={icon} size={20} color={color} />
       </View>
       <Text style={[cardStyles.value, { color: colors.foreground }]}>{value}</Text>
       <Text style={[cardStyles.label, { color: colors.mutedForeground }]}>{label}</Text>
@@ -165,7 +165,7 @@ export default function HomeScreen() {
         <ActivityIndicator color={colors.primary} style={{ marginVertical: 16 }} />
       ) : myOverdue.length === 0 ? (
         <View style={s.emptyCard}>
-          <Feather name="check-circle" size={32} color={colors.success} />
+          <FIcon name="check-circle" size={32} color={colors.success} />
           <Text style={s.emptyTitle}>All clear!</Text>
           <Text style={s.emptyText}>No overdue EMIs for your customers.</Text>
         </View>
@@ -179,7 +179,7 @@ export default function HomeScreen() {
           >
             <View style={s.overdueLeft}>
               <View style={[s.overdueIconBox, { backgroundColor: colors.overdueLight }]}>
-                <Feather name="alert-triangle" size={18} color={colors.overdue} />
+                <FIcon name="alert-triangle" size={18} color={colors.overdue} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.overdueName} numberOfLines={1}>{emi.customerName}</Text>
@@ -208,7 +208,7 @@ export default function HomeScreen() {
           onPress={() => router.push("/(tabs)/customers")}
           activeOpacity={0.8}
         >
-          <Feather name="users" size={22} color={colors.primary} />
+          <FIcon name="users" size={22} color={colors.primary} />
           <Text style={[s.quickActionText, { color: colors.primary }]}>My Customers</Text>
         </TouchableOpacity>
         <TouchableOpacity

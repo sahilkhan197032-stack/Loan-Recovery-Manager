@@ -1,7 +1,7 @@
 import { BlurView } from "expo-blur";
 import { Redirect, Tabs } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import React from "react";
 import { ActivityIndicator, Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { useGetMe } from "@workspace/api-client-react";
@@ -57,7 +57,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="house" tintColor={color} size={24} />
             ) : (
-              <Feather name="home" size={22} color={color} />
+              <FIcon name="home" size={22} color={color} />
             ),
         }}
       />
@@ -69,7 +69,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="person.2" tintColor={color} size={24} />
             ) : (
-              <Feather name="users" size={22} color={color} />
+              <FIcon name="users" size={22} color={color} />
             ),
         }}
       />
@@ -93,7 +93,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="person.circle" tintColor={color} size={24} />
             ) : (
-              <Feather name="user" size={22} color={color} />
+              <FIcon name="user" size={22} color={color} />
             ),
         }}
       />

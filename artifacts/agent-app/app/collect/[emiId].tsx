@@ -14,7 +14,7 @@ import {
   Dimensions,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import * as Haptics from "expo-haptics";
 import {
   useGetMe,
@@ -135,7 +135,7 @@ export default function CollectScreen() {
           style={s.backBtn}
           activeOpacity={0.7}
         >
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <FIcon name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={s.title}>
           {step === "method" ? "Select Payment Method" : "Payment Details"}
@@ -165,7 +165,7 @@ export default function CollectScreen() {
 
           {methods.length === 0 && (
             <View style={s.noMethodsBox}>
-              <Feather name="credit-card" size={32} color={colors.mutedForeground} />
+              <FIcon name="credit-card" size={32} color={colors.mutedForeground} />
               <Text style={s.noMethodsText}>No payment methods configured</Text>
               <Text style={s.noMethodsSub}>Ask admin to add payment methods.</Text>
             </View>
@@ -183,7 +183,7 @@ export default function CollectScreen() {
                 activeOpacity={0.8}
               >
                 <View style={[s.methodIconBox, { backgroundColor: colors.primary + "20" }]}>
-                  <Feather name={typeIcon(m.type) as any} size={22} color={colors.primary} />
+                  <FIcon name={typeIcon(m.type) as any} size={22} color={colors.primary} />
                 </View>
                 <Text style={s.methodName} numberOfLines={2}>{m.name}</Text>
                 {m.qrCode && (
@@ -192,7 +192,7 @@ export default function CollectScreen() {
                     onPress={(e) => { e.stopPropagation?.(); openQr(m.qrCode!); }}
                     activeOpacity={0.8}
                   >
-                    <Feather name="grid" size={12} color={colors.primary} />
+                    <FIcon name="grid" size={12} color={colors.primary} />
                     <Text style={[s.qrPreviewBtnText, { color: colors.primary }]}>QR</Text>
                   </TouchableOpacity>
                 )}
@@ -227,7 +227,7 @@ export default function CollectScreen() {
           <View style={s.infoCard}>
             <View style={s.infoRow}>
               <View style={s.infoIconBox}>
-                <Feather name="credit-card" size={20} color={colors.primary} />
+                <FIcon name="credit-card" size={20} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.infoLabel}>EMI #{emiId}</Text>
@@ -240,7 +240,7 @@ export default function CollectScreen() {
           {selectedMethod && (
             <View style={s.selectedMethodChip}>
               <View style={[s.chipIconBox, { backgroundColor: colors.primary + "20" }]}>
-                <Feather name={typeIcon(selectedMethod.type) as any} size={16} color={colors.primary} />
+                <FIcon name={typeIcon(selectedMethod.type) as any} size={16} color={colors.primary} />
               </View>
               <Text style={[s.chipText, { color: colors.foreground }]}>{selectedMethod.name}</Text>
               {selectedMethod.qrCode && (
@@ -249,7 +249,7 @@ export default function CollectScreen() {
                   onPress={() => openQr(selectedMethod.qrCode!)}
                   activeOpacity={0.8}
                 >
-                  <Feather name="grid" size={13} color={colors.primaryForeground} />
+                  <FIcon name="grid" size={13} color={colors.primaryForeground} />
                   <Text style={[s.chipQrBtnText, { color: colors.primaryForeground }]}>Show QR</Text>
                 </TouchableOpacity>
               )}
@@ -283,7 +283,7 @@ export default function CollectScreen() {
             <View style={s.field}>
               <Text style={s.fieldLabel}>Payment Date</Text>
               <View style={s.inputWrapper}>
-                <Feather name="calendar" size={16} color={colors.mutedForeground} style={{ marginRight: 10 }} />
+                <FIcon name="calendar" size={16} color={colors.mutedForeground} style={{ marginRight: 10 }} />
                 <TextInput
                   style={s.input}
                   placeholder="YYYY-MM-DD"
@@ -322,7 +322,7 @@ export default function CollectScreen() {
               <ActivityIndicator color={colors.primaryForeground} />
             ) : (
               <>
-                <Feather name="check-circle" size={20} color={colors.primaryForeground} />
+                <FIcon name="check-circle" size={20} color={colors.primaryForeground} />
                 <Text style={s.submitBtnText}>Record Payment</Text>
               </>
             )}
@@ -346,7 +346,7 @@ export default function CollectScreen() {
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.foreground }]}>Scan QR to Pay</Text>
               <TouchableOpacity onPress={() => setQrModalVisible(false)}>
-                <Feather name="x" size={22} color={colors.foreground} />
+                <FIcon name="x" size={22} color={colors.foreground} />
               </TouchableOpacity>
             </View>
             {qrTarget && (

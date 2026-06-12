@@ -13,7 +13,7 @@ import {
   Image,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import * as Haptics from "expo-haptics";
 import { useLogin } from "@workspace/api-client-react";
 import { useAuthContext } from "@/context/AuthContext";
@@ -83,7 +83,7 @@ export default function LoginScreen() {
           <View style={s.inputGroup}>
             <Text style={s.label}>Username</Text>
             <View style={s.inputWrapper}>
-              <Feather name="user" size={18} color={colors.mutedForeground} style={s.inputIcon} />
+              <FIcon name="user" size={18} color={colors.mutedForeground} style={s.inputIcon} />
               <TextInput
                 style={s.input}
                 placeholder="Enter your username"
@@ -100,7 +100,7 @@ export default function LoginScreen() {
           <View style={s.inputGroup}>
             <Text style={s.label}>Password</Text>
             <View style={s.inputWrapper}>
-              <Feather name="lock" size={18} color={colors.mutedForeground} style={s.inputIcon} />
+              <FIcon name="lock" size={18} color={colors.mutedForeground} style={s.inputIcon} />
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 placeholder="Enter your password"
@@ -113,7 +113,7 @@ export default function LoginScreen() {
                 onSubmitEditing={handleLogin}
               />
               <TouchableOpacity onPress={() => setShowPassword((v) => !v)} style={s.eyeButton}>
-                <Feather
+                <FIcon
                   name={showPassword ? "eye-off" : "eye"}
                   size={18}
                   color={colors.mutedForeground}

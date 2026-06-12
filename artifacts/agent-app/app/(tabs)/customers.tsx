@@ -11,7 +11,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { FIcon } from "@/components/FIcon";
 import { useGetMe, useListCustomers } from "@workspace/api-client-react";
 import type { Customer } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
@@ -57,7 +57,7 @@ function CustomerItem({
           <Text style={s.loanId}>{item.loanId}</Text>
           <Text style={s.mobile}>{item.mobile}</Text>
         </View>
-        <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+        <FIcon name="chevron-right" size={18} color={colors.mutedForeground} />
       </View>
       <View style={s.footer}>
         <View style={s.stat}>
@@ -207,7 +207,7 @@ export default function CustomersScreen() {
       </View>
 
       <View style={s.searchWrapper}>
-        <Feather name="search" size={16} color={colors.mutedForeground} />
+        <FIcon name="search" size={16} color={colors.mutedForeground} />
         <TextInput
           style={s.searchInput}
           placeholder="Search name, loan ID, mobile..."
@@ -218,7 +218,7 @@ export default function CustomersScreen() {
         />
         {search.length > 0 && (
           <TouchableOpacity onPress={() => setSearch("")}>
-            <Feather name="x" size={16} color={colors.mutedForeground} />
+            <FIcon name="x" size={16} color={colors.mutedForeground} />
           </TouchableOpacity>
         )}
       </View>
@@ -242,7 +242,7 @@ export default function CustomersScreen() {
           )}
           ListEmptyComponent={
             <View style={s.empty}>
-              <Feather name="users" size={40} color={colors.mutedForeground} />
+              <FIcon name="users" size={40} color={colors.mutedForeground} />
               <Text style={s.emptyTitle}>No customers found</Text>
               <Text style={s.emptyText}>
                 {search ? "Try adjusting your search." : "No customers are assigned to you yet."}
