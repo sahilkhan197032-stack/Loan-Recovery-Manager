@@ -11,6 +11,9 @@ export interface CompanySettingsInput {
   mobile?: string;
   email?: string;
   registrationNumber?: string;
+  cinNumber?: string;
+  director1Name?: string;
+  director2Name?: string;
   address?: string;
   website?: string;
   logoUrl?: string;

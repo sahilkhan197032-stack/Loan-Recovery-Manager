@@ -28,6 +28,9 @@ export default function Settings() {
     mobile: "",
     email: "",
     registrationNumber: "",
+    cinNumber: "",
+    director1Name: "",
+    director2Name: "",
     address: "",
     website: "",
   });
@@ -40,6 +43,9 @@ export default function Settings() {
         mobile: company.mobile ?? "",
         email: company.email ?? "",
         registrationNumber: company.registrationNumber ?? "",
+        cinNumber: company.cinNumber ?? "",
+        director1Name: company.director1Name ?? "",
+        director2Name: company.director2Name ?? "",
         address: company.address ?? "",
         website: company.website ?? "",
       });
@@ -63,6 +69,9 @@ export default function Settings() {
           mobile: companyForm.mobile.trim() || undefined,
           email: companyForm.email.trim() || undefined,
           registrationNumber: companyForm.registrationNumber.trim() || undefined,
+          cinNumber: companyForm.cinNumber.trim() || undefined,
+          director1Name: companyForm.director1Name.trim() || undefined,
+          director2Name: companyForm.director2Name.trim() || undefined,
           address: companyForm.address.trim() || undefined,
           website: companyForm.website.trim() || undefined,
         },
@@ -209,9 +218,33 @@ export default function Settings() {
                     <div className="space-y-1.5">
                       <Label>Registration Number</Label>
                       <Input
-                        placeholder="CIN / NBFC Reg. No."
+                        placeholder="NBFC Reg. No."
                         value={companyForm.registrationNumber}
                         onChange={(e) => handleCompanyChange("registrationNumber", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>CIN Number</Label>
+                      <Input
+                        placeholder="e.g. U65191MH2020PTC123456"
+                        value={companyForm.cinNumber}
+                        onChange={(e) => handleCompanyChange("cinNumber", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Director 1 Name</Label>
+                      <Input
+                        placeholder="Full name of Director 1"
+                        value={companyForm.director1Name}
+                        onChange={(e) => handleCompanyChange("director1Name", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Director 2 Name</Label>
+                      <Input
+                        placeholder="Full name of Director 2"
+                        value={companyForm.director2Name}
+                        onChange={(e) => handleCompanyChange("director2Name", e.target.value)}
                       />
                     </div>
                     <div className="space-y-1.5">

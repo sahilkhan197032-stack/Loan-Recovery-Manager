@@ -1108,6 +1108,9 @@ components:
         mobile: { type: ["string", "null"] }
         email: { type: ["string", "null"] }
         registrationNumber: { type: ["string", "null"] }
+        cinNumber: { type: ["string", "null"] }
+        director1Name: { type: ["string", "null"] }
+        director2Name: { type: ["string", "null"] }
         address: { type: ["string", "null"] }
         website: { type: ["string", "null"] }
         logoUrl: { type: ["string", "null"] }
@@ -1121,6 +1124,9 @@ components:
         mobile: { type: string }
         email: { type: string }
         registrationNumber: { type: string }
+        cinNumber: { type: string }
+        director1Name: { type: string }
+        director2Name: { type: string }
         address: { type: string }
         website: { type: string }
         logoUrl: { type: string }

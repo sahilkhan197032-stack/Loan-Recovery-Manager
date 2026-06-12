@@ -16,6 +16,12 @@ export interface CompanySettings {
   /** @nullable */
   registrationNumber?: string | null;
   /** @nullable */
+  cinNumber?: string | null;
+  /** @nullable */
+  director1Name?: string | null;
+  /** @nullable */
+  director2Name?: string | null;
+  /** @nullable */
   address?: string | null;
   /** @nullable */
   website?: string | null;

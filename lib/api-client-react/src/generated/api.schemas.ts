@@ -447,6 +447,12 @@ export interface CompanySettings {
   /** @nullable */
   registrationNumber?: string | null;
   /** @nullable */
+  cinNumber?: string | null;
+  /** @nullable */
+  director1Name?: string | null;
+  /** @nullable */
+  director2Name?: string | null;
+  /** @nullable */
   address?: string | null;
   /** @nullable */
   website?: string | null;
@@ -460,6 +466,9 @@ export interface CompanySettingsInput {
   mobile?: string;
   email?: string;
   registrationNumber?: string;
+  cinNumber?: string;
+  director1Name?: string;
+  director2Name?: string;
   address?: string;
   website?: string;
   logoUrl?: string;
