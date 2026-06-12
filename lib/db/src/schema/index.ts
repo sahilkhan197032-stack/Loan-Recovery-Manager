@@ -6,3 +6,4 @@ export * from "./payment-methods";
 export * from "./company-settings";
 export * from "./noc";
 export * from "./webauthn-credentials";
+export * from "./rd-credentials";
