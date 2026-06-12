@@ -97,7 +97,7 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
     doc.moveTo(60, divY).lineTo(doc.page.width - 60, divY).lineWidth(1.5).strokeColor(green).stroke();
 
     // ── Title ─────────────────────────────────────────────────────
-    doc.moveDown(1);
+    doc.moveDown(0.5);
     doc.fontSize(16).fillColor(green).font("Helvetica-Bold")
       .text("NO OBJECTION CERTIFICATE", { align: "center", width: pageWidth, x: 60 } as any);
 
