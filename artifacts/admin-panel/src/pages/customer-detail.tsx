@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRoute, Link, useLocation } from "wouter";
-import { useGetCustomer, useListCustomerEmis, useMarkEmiPaid, useMarkEmiUnpaid, useDeleteCustomer, useGetCustomerNoc, useGenerateCustomerNoc } from "@workspace/api-client-react";
+import { useGetCustomer, useListCustomerEmis, useMarkEmiPaid, useMarkEmiUnpaid, useDeleteCustomer, useGetCustomerNoc, useGenerateCustomerNoc, useGetCompanySettings, useUpdateCompanySettings } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +12,7 @@ import {
   ArrowLeft, Phone, Calendar, MapPin, User, IndianRupee, FileText, Edit,
   Image as ImageIcon, Hash, Smartphone, Cpu, Download, CheckCircle2,
   XCircle, MessageCircle, MessageSquare, PhoneCall, Trash2, AlertTriangle,
-  ShieldCheck, Award,
+  ShieldCheck, Award, Building2, Pencil, X as XIcon, Save,
 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -83,6 +83,51 @@ export default function CustomerDetail() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [paidAmount, setPaidAmount] = useState("");
   const [paidNote, setPaidNote] = useState("");
+
+  // Company info for NOC
+  const { data: company, refetch: refetchCompany } = useGetCompanySettings({ query: { enabled: isAdminOrHr } as any });
+  const updateCompanyMutation = useUpdateCompanySettings();
+  const [showCompanyEdit, setShowCompanyEdit] = useState(false);
+  const [companyForm, setCompanyForm] = useState({ address: "", mobile: "", logoUrl: "" });
+  const companyLogoRef = useRef<HTMLInputElement>(null);
+
+  const openCompanyEdit = () => {
+    setCompanyForm({
+      address: company?.address ?? "",
+      mobile: company?.mobile ?? "",
+      logoUrl: company?.logoUrl ?? "",
+    });
+    setShowCompanyEdit(true);
+  };
+
+  const handleSaveCompany = () => {
+    updateCompanyMutation.mutate(
+      {
+        data: {
+          companyName: company?.companyName ?? "Ayij Microfinance Pvt. Ltd.",
+          address: companyForm.address || undefined,
+          mobile: companyForm.mobile || undefined,
+          logoUrl: companyForm.logoUrl || undefined,
+          email: company?.email ?? undefined,
+          registrationNumber: company?.registrationNumber ?? undefined,
+          cinNumber: company?.cinNumber ?? undefined,
+          director1Name: company?.director1Name ?? undefined,
+          director2Name: company?.director2Name ?? undefined,
+          website: company?.website ?? undefined,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: "Company info saved" });
+          refetchCompany();
+          setShowCompanyEdit(false);
+        },
+        onError: () => {
+          toast({ variant: "destructive", title: "Failed to save company info" });
+        },
+      }
+    );
+  };
 
   const handleMarkPaid = () => {
     if (!markPaidEmi) return;
@@ -517,7 +562,108 @@ export default function CustomerDetail() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-5">
+            {/* ── Company Letterhead Info ── */}
+            <div className="rounded-lg border border-dashed border-primary/30 bg-primary/5 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                  <Building2 className="h-4 w-4" /> Company Info on NOC Letter
+                </div>
+                {!showCompanyEdit && (
+                  <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={openCompanyEdit}>
+                    <Pencil className="h-3 w-3" /> Edit
+                  </Button>
+                )}
+              </div>
+
+              {!showCompanyEdit ? (
+                <div className="flex gap-4 items-start">
+                  {company?.logoUrl ? (
+                    <img src={company.logoUrl} alt="Logo" className="h-12 w-12 object-contain rounded border bg-white p-1 shrink-0" />
+                  ) : (
+                    <div className="h-12 w-12 rounded border border-dashed flex items-center justify-center bg-muted/30 shrink-0">
+                      <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="space-y-1 text-sm min-w-0">
+                    <p className="font-semibold text-foreground truncate">{company?.companyName || "Ayij Microfinance Pvt. Ltd."}</p>
+                    {company?.address ? (
+                      <p className="text-muted-foreground text-xs">{company.address}</p>
+                    ) : (
+                      <p className="text-muted-foreground/50 text-xs italic">Address not set</p>
+                    )}
+                    {company?.mobile ? (
+                      <p className="text-muted-foreground text-xs">Ph: {company.mobile}</p>
+                    ) : (
+                      <p className="text-muted-foreground/50 text-xs italic">Mobile not set</p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {/* Logo upload */}
+                  <div className="flex items-center gap-3">
+                    {companyForm.logoUrl ? (
+                      <img src={companyForm.logoUrl} alt="Logo preview" className="h-14 w-14 object-contain rounded border bg-white p-1 shrink-0" />
+                    ) : (
+                      <div className="h-14 w-14 rounded border border-dashed flex items-center justify-center bg-muted/30 shrink-0">
+                        <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-1.5">
+                      <Button type="button" size="sm" variant="outline" className="h-7 text-xs gap-1"
+                        onClick={() => companyLogoRef.current?.click()}>
+                        <ImageIcon className="h-3 w-3" /> {companyForm.logoUrl ? "Change Logo" : "Upload Logo"}
+                      </Button>
+                      {companyForm.logoUrl && (
+                        <Button type="button" size="sm" variant="ghost" className="h-7 text-xs text-destructive gap-1"
+                          onClick={() => setCompanyForm(f => ({ ...f, logoUrl: "" }))}>
+                          <XIcon className="h-3 w-3" /> Remove
+                        </Button>
+                      )}
+                      <input ref={companyLogoRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 2 * 1024 * 1024) { toast({ variant: "destructive", title: "Logo must be under 2MB" }); return; }
+                          const reader = new FileReader();
+                          reader.onload = () => setCompanyForm(f => ({ ...f, logoUrl: reader.result as string }));
+                          reader.readAsDataURL(file);
+                        }} />
+                    </div>
+                  </div>
+
+                  {/* Address */}
+                  <div className="space-y-1">
+                    <Label className="text-xs">Company Address</Label>
+                    <Input className="h-8 text-sm" placeholder="e.g. 123 Main Street, City, State - 400001"
+                      value={companyForm.address}
+                      onChange={(e) => setCompanyForm(f => ({ ...f, address: e.target.value }))} />
+                  </div>
+
+                  {/* Mobile */}
+                  <div className="space-y-1">
+                    <Label className="text-xs">Company Mobile / Phone</Label>
+                    <Input className="h-8 text-sm" placeholder="e.g. +91 98765 43210"
+                      value={companyForm.mobile}
+                      onChange={(e) => setCompanyForm(f => ({ ...f, mobile: e.target.value }))} />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button size="sm" className="h-8 gap-1.5 bg-primary hover:bg-primary/90"
+                      onClick={handleSaveCompany} disabled={updateCompanyMutation.isPending}>
+                      <Save className="h-3.5 w-3.5" /> {updateCompanyMutation.isPending ? "Saving…" : "Save"}
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-8 gap-1.5"
+                      onClick={() => setShowCompanyEdit(false)}>
+                      <XIcon className="h-3.5 w-3.5" /> Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ── NOC Status ── */}
             {noc ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
