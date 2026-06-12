@@ -11,9 +11,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 
-function calcEMI(principal: number, annualRate: number, tenureMonths: number) {
-  if (!principal || !annualRate || !tenureMonths) return null;
-  const r = annualRate / 12 / 100;
+function calcEMI(principal: number, monthlyRate: number, tenureMonths: number) {
+  if (!principal || !monthlyRate || !tenureMonths) return null;
+  const r = monthlyRate / 100;
   if (r === 0) {
     const emi = principal / tenureMonths;
     return { emi, total: principal, interest: 0, principal };
@@ -138,7 +138,7 @@ export default function CalculatorScreen() {
   const insets = useSafeAreaInsets();
 
   const [principal, setPrincipal] = useState("100000");
-  const [rate, setRate] = useState("12");
+  const [rate, setRate] = useState("2");
   const [tenure, setTenure] = useState("12");
 
   const result = useMemo(
@@ -200,10 +200,10 @@ export default function CalculatorScreen() {
           colors={colors}
         />
         <InputField
-          label="Annual Interest Rate"
+          label="Monthly Interest Rate"
           value={rate}
           onChangeText={setRate}
-          suffix="%"
+          suffix="%/mo"
           colors={colors}
         />
         <InputField

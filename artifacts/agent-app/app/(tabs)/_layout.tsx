@@ -93,7 +93,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="function" tintColor={color} size={24} />
             ) : (
-              <FIcon name="calculator" size={22} color={color} />
+              <FIcon name="grid" size={22} color={color} />
             ),
         }}
       />
