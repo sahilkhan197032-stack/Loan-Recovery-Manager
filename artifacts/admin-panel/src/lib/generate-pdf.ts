@@ -29,13 +29,21 @@ export function downloadCustomerPDF(customer: Record<string, any>): void {
   doc.setTextColor(0, 0, 0);
   let y = 36;
 
-  // Loan ID + Status row
+  // Loan ID + File Number + Status row
   doc.setFillColor(240, 248, 244);
   doc.rect(14, y, 182, 10, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.text(`Loan ID: ${customer.loanId ?? "—"}`, 18, y + 7);
   doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(80, 80, 80);
+  const fileNum = (customer as any).fileNumber;
+  if (fileNum) {
+    doc.text(`File No: ${fileNum}`, 105, y + 7, { align: "center" });
+  }
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(10);
   const statusText = (customer.status ?? "active").toUpperCase();
   const statusColor = customer.status === "active" ? [26, 122, 74] : customer.status === "overdue" ? [220, 38, 38] : [100, 100, 100];
   doc.setTextColor(statusColor[0], statusColor[1], statusColor[2]);
