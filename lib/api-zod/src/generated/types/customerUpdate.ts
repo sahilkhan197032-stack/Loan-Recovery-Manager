@@ -24,8 +24,10 @@ export interface CustomerUpdate {
   cashMemoUrl?: string;
   loanAmount?: number;
   emiAmount?: number;
-  fullAmount?: number;
-  downPayment?: number;
+  /** @nullable */
+  fullAmount?: number | null;
+  /** @nullable */
+  downPayment?: number | null;
   loanStartDate?: string;
   loanEndDate?: string;
   emiDueDate?: number;

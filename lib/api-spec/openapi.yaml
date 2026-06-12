@@ -919,8 +919,8 @@ components:
         cashMemoUrl: { type: string }
         loanAmount: { type: number }
         emiAmount: { type: number }
-        fullAmount: { type: number }
-        downPayment: { type: number }
+        fullAmount: { type: ["number", "null"] }
+        downPayment: { type: ["number", "null"] }
         loanStartDate: { type: string }
         loanEndDate: { type: string }
         emiDueDate: { type: integer }
@@ -945,8 +945,8 @@ components:
         cashMemoUrl: { type: string }
         loanAmount: { type: number }
         emiAmount: { type: number }
-        fullAmount: { type: number }
-        downPayment: { type: number }
+        fullAmount: { type: ["number", "null"] }
+        downPayment: { type: ["number", "null"] }
         loanStartDate: { type: string }
         loanEndDate: { type: string }
         emiDueDate: { type: integer }
