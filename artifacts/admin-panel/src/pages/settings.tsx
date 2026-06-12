@@ -158,8 +158,7 @@ export default function Settings() {
     try {
       const device = await detectRDDevice();
       if (!device) {
-        setRdStatus("No device found. Ensure Mantra/Morpho RD Service is running.");
-        toast({ variant: "destructive", title: "Device not found", description: "Connect your Mantra or Morpho scanner and ensure the RD Service is installed and running." });
+        setRdStatus("not_found");
         return;
       }
       setRdDetectedDevice(device);
@@ -583,7 +582,20 @@ export default function Settings() {
                   </Button>
                 )}
 
-                {rdStatus && !rdDetectedDevice && (
+                {rdStatus === "not_found" && !rdDetectedDevice && (
+                  <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 space-y-2 text-sm">
+                    <p className="font-medium text-destructive">Device not detected on ports 11100 – 11201, 4500, 8005</p>
+                    <p className="text-muted-foreground text-xs">Follow these steps then click <strong>Detect Device</strong> again:</p>
+                    <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
+                      <li>Plug the Mantra / Morpho USB scanner into this computer</li>
+                      <li>Install the <strong>RD Service</strong> software for your device (Mantra MFS100, Morpho MSO, Startek FM220U, etc.)</li>
+                      <li>Open the RD Service application and confirm it shows <em>"Running"</em> in the system tray</li>
+                      <li>If using a company network, temporarily disable firewall rules blocking <code>localhost</code></li>
+                    </ol>
+                  </div>
+                )}
+
+                {rdStatus && rdStatus !== "not_found" && !rdDetectedDevice && (
                   <p className="text-xs text-muted-foreground">{rdStatus}</p>
                 )}
 

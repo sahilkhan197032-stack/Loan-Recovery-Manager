@@ -29,14 +29,15 @@ export interface CaptureResult {
   bitmapData?: string; // base64 BMP preview (optional)
 }
 
-const PORTS = [11100, 11101, 4500, 8005];
+const PORTS = [11100, 11101, 11200, 11201, 4500, 4501, 8005, 8000, 8080, 9000];
+const HOSTS = ["127.0.0.1", "localhost"];
 
 const RD_INFO_XML = `<?xml version="1.0"?><DeviceInfo ver="1.0"/>`;
 
 async function tryFetch(
   url: string,
   options?: RequestInit,
-  timeout = 3000,
+  timeout = 2000,
 ): Promise<Response | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
@@ -52,45 +53,47 @@ async function tryFetch(
 
 /** Detect any connected RD Service device and return info. */
 export async function detectRDDevice(): Promise<RDDeviceInfo | null> {
-  for (const port of PORTS) {
-    // 1. Try Mantra MFS100 SDK endpoint
-    const mfs100 = await tryFetch(`http://127.0.0.1:${port}/mfs100/info`);
-    if (mfs100?.ok) {
-      try {
-        const data = await mfs100.json();
-        return {
-          brand: "Mantra",
-          model: data.Model ?? data.DeviceName ?? "MFS100",
-          serialNo: data.SerialNo ?? data.serialNo ?? "—",
-          port,
-          endpoint: "mfs100",
-        };
-      } catch {}
-    }
+  for (const host of HOSTS) {
+    for (const port of PORTS) {
+      // 1. Try Mantra MFS100 SDK endpoint
+      const mfs100 = await tryFetch(`http://${host}:${port}/mfs100/info`);
+      if (mfs100?.ok) {
+        try {
+          const data = await mfs100.json();
+          return {
+            brand: "Mantra",
+            model: data.Model ?? data.DeviceName ?? "MFS100",
+            serialNo: data.SerialNo ?? data.serialNo ?? "—",
+            port,
+            endpoint: "mfs100",
+          };
+        } catch {}
+      }
 
-    // 2. Try standard RD Service info (Mantra / Morpho)
-    const rdRes = await tryFetch(`http://127.0.0.1:${port}/rd/info`, {
-      method: "POST",
-      headers: { "Content-Type": "text/xml" },
-      body: RD_INFO_XML,
-    });
-    if (rdRes?.ok) {
-      const xml = await rdRes.text().catch(() => "");
-      const model = xml.match(/mi="([^"]+)"/)?.[1] ?? "RD Device";
-      const serial = xml.match(/dc="([^"]+)"/)?.[1] ?? "—";
-      const dpId = xml.match(/dpId="([^"]+)"/)?.[1] ?? "";
-      const brand = dpId.toLowerCase().includes("morpho")
-        ? "Morpho"
-        : dpId.toLowerCase().includes("mantra")
-          ? "Mantra"
-          : "RD Service";
-      return { brand, model, serialNo: serial, port, endpoint: "rdservice" };
-    }
+      // 2. Try standard RD Service info (Mantra / Morpho)
+      const rdRes = await tryFetch(`http://${host}:${port}/rd/info`, {
+        method: "POST",
+        headers: { "Content-Type": "text/xml" },
+        body: RD_INFO_XML,
+      });
+      if (rdRes?.ok) {
+        const xml = await rdRes.text().catch(() => "");
+        const model = xml.match(/mi="([^"]+)"/)?.[1] ?? "RD Device";
+        const serial = xml.match(/dc="([^"]+)"/)?.[1] ?? "—";
+        const dpId = xml.match(/dpId="([^"]+)"/)?.[1] ?? "";
+        const brand = dpId.toLowerCase().includes("morpho")
+          ? "Morpho"
+          : dpId.toLowerCase().includes("mantra")
+            ? "Mantra"
+            : "RD Service";
+        return { brand, model, serialNo: serial, port, endpoint: "rdservice" };
+      }
 
-    // 3. Try Startek / generic capture endpoint
-    const stRes = await tryFetch(`http://127.0.0.1:${port}/`, { method: "GET" });
-    if (stRes?.ok) {
-      return { brand: "Startek / Generic", model: "Biometric Device", serialNo: "—", port, endpoint: "startek" };
+      // 3. Try Startek / generic capture endpoint
+      const stRes = await tryFetch(`http://${host}:${port}/`, { method: "GET" });
+      if (stRes?.ok) {
+        return { brand: "Startek / Generic", model: "Biometric Device", serialNo: "—", port, endpoint: "startek" };
+      }
     }
   }
   return null;
