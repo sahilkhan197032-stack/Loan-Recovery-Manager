@@ -497,15 +497,23 @@ export default function CustomerDetail() {
         </CardContent>
       </Card>
 
-      {/* NOC Card */}
-      {(allEmisPaid || noc) && isAdminOrHr && (
-        <Card className={`border-2 ${noc ? "border-primary/30 bg-primary/5" : "border-amber-400/40 bg-amber-50/50 dark:bg-amber-950/20"}`}>
+      {/* NOC Card — always visible to admin/HR */}
+      {isAdminOrHr && (
+        <Card className={`border-2 ${
+          noc
+            ? "border-primary/30 bg-primary/5"
+            : allEmisPaid
+              ? "border-amber-400/40 bg-amber-50/50 dark:bg-amber-950/20"
+              : "border-muted bg-muted/20"
+        }`}>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               {noc ? (
                 <><ShieldCheck className="h-5 w-5 text-primary" /> No Objection Certificate (NOC)</>
-              ) : (
+              ) : allEmisPaid ? (
                 <><Award className="h-5 w-5 text-amber-600" /> Loan Cleared — NOC Ready to Generate</>
+              ) : (
+                <><ShieldCheck className="h-5 w-5 text-muted-foreground" /> No Objection Certificate (NOC)</>
               )}
             </CardTitle>
           </CardHeader>
@@ -550,7 +558,7 @@ export default function CustomerDetail() {
                   </Button>
                 </div>
               </div>
-            ) : (
+            ) : allEmisPaid ? (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
                   All {emis?.length ?? 0} EMIs have been paid. Generate the NOC certificate to issue to the customer as proof of full loan repayment.
@@ -558,6 +566,18 @@ export default function CustomerDetail() {
                 <Button onClick={handleGenerateNoc} disabled={generateNocMutation.isPending} className="gap-2 bg-primary hover:bg-primary/90">
                   <ShieldCheck className="h-4 w-4" />
                   {generateNocMutation.isPending ? "Generating…" : "Generate NOC"}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  NOC can be generated once all EMIs are cleared.{" "}
+                  <span className="font-medium text-foreground">
+                    {emis?.filter((e) => e.status === "paid").length ?? 0} of {emis?.length ?? 0} EMIs paid.
+                  </span>
+                </p>
+                <Button disabled className="gap-2 opacity-50 cursor-not-allowed">
+                  <ShieldCheck className="h-4 w-4" /> Generate NOC
                 </Button>
               </div>
             )}
