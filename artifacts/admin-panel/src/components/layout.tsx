@@ -109,11 +109,6 @@ export function Layout({ children }: { children: ReactNode }) {
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               <span className="sr-only">Toggle theme</span>
             </Button>
-            {isAdmin && (
-              <Button variant="ghost" size="icon" asChild title="Settings">
-                <Link href="/settings"><Settings className="h-5 w-5" /></Link>
-              </Button>
-            )}
             <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout" disabled={logoutMutation.isPending}>
               <LogOut className="h-5 w-5" />
               <span className="sr-only">Logout</span>
