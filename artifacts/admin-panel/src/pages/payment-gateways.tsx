@@ -27,7 +27,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Layout } from "@/components/layout";
 import {
   Plus,
   Pencil,
@@ -169,8 +168,7 @@ export default function PaymentGateways() {
   }
 
   return (
-    <Layout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Payment Gateways</h1>
@@ -349,6 +347,6 @@ export default function PaymentGateways() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Layout>
+    </div>
   );
 }
