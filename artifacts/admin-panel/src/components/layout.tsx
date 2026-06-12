@@ -16,6 +16,7 @@ import {
   Settings,
   UserCog,
   QrCode,
+  Calculator,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/lib/queryClient";
@@ -46,6 +47,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { href: "/collections", label: "Collections", icon: Receipt },
     { href: "/overdue", label: "Overdue", icon: AlertTriangle },
     { href: "/reports", label: "Reports", icon: FileBarChart },
+    { href: "/emi-calculator", label: "EMI Calculator", icon: Calculator },
     ...(isAdmin ? [{ href: "/payment-gateways", label: "Payment Gateways", icon: QrCode }] : []),
     ...(isAdmin || isHr ? [{ href: "/settings", label: "Settings", icon: Settings }] : []),
   ];

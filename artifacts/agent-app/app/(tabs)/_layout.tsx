@@ -86,6 +86,18 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
+        name="calculator"
+        options={{
+          title: "Calculator",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="function" tintColor={color} size={24} />
+            ) : (
+              <FIcon name="calculator" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
