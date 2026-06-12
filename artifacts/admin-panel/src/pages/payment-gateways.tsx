@@ -235,7 +235,6 @@ export default function PaymentGateways() {
             ))}
           </div>
         )}
-      </div>
 
       {/* Add/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
