@@ -125,6 +125,32 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
       { align: "justify", width: pageWidth }
     );
 
+    // ── Customer Details ──────────────────────────────────────────
+    doc.moveDown(1.2);
+    doc.fontSize(11).fillColor(green).font("Helvetica-Bold").text("Customer Details", { underline: true });
+    doc.moveDown(0.4);
+
+    const col1 = 60;
+    const col2 = 260;
+    const rowH = 20;
+    let rowY = doc.y;
+
+    const customerDetails: [string, string][] = [
+      ["Customer Name", noc.customerName],
+    ];
+    if (noc.fatherName) customerDetails.push(["Father's Name", noc.fatherName]);
+    if (noc.customerMobile) customerDetails.push(["Mobile No.", noc.customerMobile]);
+    if (noc.customerAddress) customerDetails.push(["Address", noc.customerAddress]);
+
+    doc.fontSize(10).font("Helvetica");
+    customerDetails.forEach(([label, value]) => {
+      doc.fillColor("#555").text(label, col1, rowY, { width: 180 });
+      doc.fillColor("#111").font("Helvetica-Bold").text(`: ${value}`, col2, rowY, { width: pageWidth - 200 });
+      doc.font("Helvetica");
+      rowY += rowH;
+    });
+    doc.y = rowY + 4;
+
     // ── Loan Details table ────────────────────────────────────────
     doc.moveDown(1.2);
     doc.fontSize(11).fillColor(green).font("Helvetica-Bold").text("Loan Details", { underline: true });
@@ -139,11 +165,7 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
       ["Date of Full Clearance", formatDate(noc.clearedDate)],
     ];
 
-    const col1 = 60;
-    const col2 = 260;
-    const rowH = 20;
-    let rowY = doc.y;
-
+    rowY = doc.y;
     doc.fontSize(10).font("Helvetica");
     details.forEach(([label, value]) => {
       doc.fillColor("#555").text(label, col1, rowY, { width: 180 });
@@ -246,6 +268,8 @@ router.post("/customers/:id/noc", async (req, res): Promise<void> => {
       .set({
         customerName: customer.name,
         fatherName: customer.fatherName ?? null,
+        customerMobile: customer.mobile ?? null,
+        customerAddress: customer.address ?? null,
         loanId: customer.loanId,
         loanAmount: customer.loanAmount,
         totalEmis: emis.length,
@@ -267,6 +291,8 @@ router.post("/customers/:id/noc", async (req, res): Promise<void> => {
         certificateNumber: "TEMP",
         customerName: customer.name,
         fatherName: customer.fatherName ?? null,
+        customerMobile: customer.mobile ?? null,
+        customerAddress: customer.address ?? null,
         loanId: customer.loanId,
         loanAmount: customer.loanAmount,
         totalEmis: emis.length,

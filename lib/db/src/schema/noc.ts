@@ -7,6 +7,8 @@ export const nocTable = pgTable("noc_documents", {
   certificateNumber: text("certificate_number").notNull().unique(),
   customerName: text("customer_name").notNull(),
   fatherName: text("father_name"),
+  customerMobile: text("customer_mobile"),
+  customerAddress: text("customer_address"),
   loanId: text("loan_id").notNull(),
   loanAmount: real("loan_amount").notNull(),
   totalEmis: integer("total_emis").notNull(),
