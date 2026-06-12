@@ -235,6 +235,31 @@ export function FIcon({ name, size = 24, color = "#000", style }: FIconProps) {
             <Line x1="1" y1="1" x2="23" y2="23" {...p} />
           </>
         );
+      case "file-text":
+        return (
+          <>
+            <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" {...p} />
+            <Polyline points="14 2 14 8 20 8" {...p} />
+            <Line x1="16" y1="13" x2="8" y2="13" {...p} />
+            <Line x1="16" y1="17" x2="8" y2="17" {...p} />
+            <Polyline points="10 9 9 9 8 9" {...p} />
+          </>
+        );
+      case "globe":
+        return (
+          <>
+            <Circle cx="12" cy="12" r="10" {...p} />
+            <Line x1="2" y1="12" x2="22" y2="12" {...p} />
+            <Path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" {...p} />
+          </>
+        );
+      case "mail":
+        return (
+          <>
+            <Path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" {...p} />
+            <Polyline points="22,6 12,13 2,6" {...p} />
+          </>
+        );
       case "x":
         return (
           <>

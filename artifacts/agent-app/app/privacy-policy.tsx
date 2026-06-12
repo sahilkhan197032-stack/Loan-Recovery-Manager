@@ -204,12 +204,32 @@ export default function PrivacyPolicyScreen() {
           <PolicySection title="11. Contact Us" colors={colors}>
             <BodyText colors={colors}>For any questions or requests regarding this Privacy Policy:</BodyText>
             <View style={s.contactCard}>
-              <Text style={{ fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.foreground, marginBottom: 8 }}>{name}</Text>
-              {address && <Text style={{ fontSize: 13, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginBottom: 4 }}>📍 {address}</Text>}
-              {email && <Text style={{ fontSize: 13, fontFamily: "Inter_400Regular", color: colors.primary, marginBottom: 4 }}>✉️ {email}</Text>}
-              {mobile && <Text style={{ fontSize: 13, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginBottom: 4 }}>📞 {mobile}</Text>}
-              {website && <Text style={{ fontSize: 13, fontFamily: "Inter_400Regular", color: colors.primary, marginBottom: 4 }}>🌐 {website}</Text>}
-              {regNo && <Text style={{ fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground }}>Reg. No.: {regNo}</Text>}
+              <Text style={{ fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.foreground, marginBottom: 10 }}>{name}</Text>
+              {address && (
+                <View style={s.contactRow}>
+                  <FIcon name="map-pin" size={14} color={colors.mutedForeground} />
+                  <Text style={s.contactText}>{address}</Text>
+                </View>
+              )}
+              {email && (
+                <View style={s.contactRow}>
+                  <FIcon name="mail" size={14} color={colors.primary} />
+                  <Text style={[s.contactText, { color: colors.primary }]}>{email}</Text>
+                </View>
+              )}
+              {mobile && (
+                <View style={s.contactRow}>
+                  <FIcon name="phone" size={14} color={colors.mutedForeground} />
+                  <Text style={s.contactText}>{mobile}</Text>
+                </View>
+              )}
+              {website && (
+                <View style={s.contactRow}>
+                  <FIcon name="globe" size={14} color={colors.primary} />
+                  <Text style={[s.contactText, { color: colors.primary }]}>{website}</Text>
+                </View>
+              )}
+              {regNo && <Text style={{ fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginTop: 4 }}>Reg. No.: {regNo}</Text>}
               {cin && <Text style={{ fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground }}>CIN: {cin}</Text>}
             </View>
           </PolicySection>
@@ -274,5 +294,17 @@ const styles = (colors: ReturnType<typeof useColors>) =>
       borderRadius: 10,
       padding: 14,
       marginTop: 4,
+    },
+    contactRow: {
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
+      gap: 8,
+      marginBottom: 6,
+    },
+    contactText: {
+      fontSize: 13,
+      fontFamily: "Inter_400Regular",
+      color: colors.mutedForeground,
+      flex: 1,
     },
   });
