@@ -1,45 +1,61 @@
 /**
- * Mantra / Morpho RD Service + MFS100 SDK browser helper.
+ * Mantra / Morpho / Idemia RD Service browser helper.
  *
  * How it works:
- *   - RD Service runs as a local Windows service on port 11100.
- *   - We try multiple known endpoints across common device brands.
+ *   - RD Service runs as a local Windows service (Idemia L1RD ManagementTool).
+ *   - We probe multiple ports and hosts to detect the running service.
  *   - Browsers allow HTTPS → http://localhost (treated as secure context).
  *
  * Supported device families:
- *   Mantra MFS100 (port 11100, /mfs100/capture)
- *   Morpho MSO 1300/1350/1300 E3 (port 11100, /rd/info + /rd/capture)
- *   Mantra / Generic RD Service (port 11100, /rd/info + /rd/capture)
- *   Startek FM220U (port 11100, /capture)
+ *   Morpho MSO 1300 E3 / MSO 1350 — Idemia L1RD, port 11100, /rd/info + /rd/capture
+ *   Mantra MFS100                  — port 11100, /mfs100/info + /mfs100/capture
+ *   Generic UIDAI RD Service       — port 11100, /rd/info + /rd/capture
+ *   Startek FM220U                 — port 11100, /capture
  */
 
 export interface RDDeviceInfo {
   brand: string;
   model: string;
   serialNo: string;
+  host: string;
   port: number;
   endpoint: "mfs100" | "rdservice" | "startek";
 }
 
 export interface CaptureResult {
-  isoTemplate: string; // base64 encoded ISO 19794-2 template
-  quality: number; // 0-100
+  isoTemplate: string; // base64 encoded PID / ISO template
+  quality: number;     // 0–100
   width?: number;
   height?: number;
-  bitmapData?: string; // base64 BMP preview (optional)
+  bitmapData?: string;
 }
 
-// Morpho MSO 1300 E3 / MSO 1350 always use 11100; others may vary
 const PORTS = [11100, 11101, 11200, 11201, 4500, 4501, 8005, 8000, 8080, 9000];
 const HOSTS = ["127.0.0.1", "localhost"];
 
-// Several Morpho MSO versions accept both forms
+// Several Morpho / Idemia versions accept different forms — try all
 const RD_INFO_XMLS = [
   `<?xml version="1.0"?><DeviceInfo ver="1.0"/>`,
   `<DeviceInfo ver="1.0"/>`,
   `<DeviceInfo/>`,
   ``,
 ];
+
+// ── PidOptions XML exactly as shown in Idemia L1RD ManagementTool ──────────
+// Matches: env="P" fCount="1" fType="0" iCount="" iType="" pCount="" pType=""
+//          format="0" pidVer="2.0" timeout="10000" otp="" wadh="" posh=""
+const RD_CAPTURE_XML =
+  `<PidOptions ver="1.0">` +
+  `<Opts env="P" fCount="1" fType="0" iCount="" iType="" pCount="" pType=""` +
+  ` format="0" pidVer="2.0" timeout="10000" otp="" wadh="" posh=""/>` +
+  `</PidOptions>`;
+
+// Legacy fallback XML (older Mantra / generic UIDAI)
+const RD_CAPTURE_XML_LEGACY = `<?xml version="1.0"?>
+<PidOptions ver="1.0">
+  <Opts fCount="1" fType="0" iCount="0" pCount="0" format="0"
+        pidVer="2.0" timeout="10000" posh="UNKNOWN" env="P"/>
+</PidOptions>`;
 
 async function tryFetch(
   url: string,
@@ -58,7 +74,7 @@ async function tryFetch(
   }
 }
 
-function parseRDInfoXml(xml: string, port: number): RDDeviceInfo {
+function parseRDInfoXml(xml: string, host: string, port: number): RDDeviceInfo {
   const model =
     xml.match(/mi="([^"]+)"/)?.[1] ??
     xml.match(/Model="([^"]+)"/i)?.[1] ??
@@ -70,21 +86,22 @@ function parseRDInfoXml(xml: string, port: number): RDDeviceInfo {
   const dpId =
     xml.match(/dpId="([^"]+)"/)?.[1] ??
     xml.match(/dp="([^"]+)"/)?.[1] ?? "";
-  const brand = dpId.toLowerCase().includes("morpho") || dpId.toLowerCase().includes("idemia")
-    ? "Morpho"
-    : dpId.toLowerCase().includes("mantra")
-      ? "Mantra"
-      : dpId.toLowerCase().includes("secugen")
-        ? "SecuGen"
-        : "RD Service";
-  return { brand, model, serialNo: serial, port, endpoint: "rdservice" };
+  const brand =
+    dpId.toLowerCase().includes("morpho") || dpId.toLowerCase().includes("idemia")
+      ? "Morpho"
+      : dpId.toLowerCase().includes("mantra")
+        ? "Mantra"
+        : dpId.toLowerCase().includes("secugen")
+          ? "SecuGen"
+          : "RD Service";
+  return { brand, model, serialNo: serial, host, port, endpoint: "rdservice" };
 }
 
 /** Detect any connected RD Service device and return info. */
 export async function detectRDDevice(): Promise<RDDeviceInfo | null> {
   for (const host of HOSTS) {
     for (const port of PORTS) {
-      // 1. Try Mantra MFS100 SDK endpoint (JSON)
+      // 1. Mantra MFS100 JSON SDK
       const mfs100 = await tryFetch(`http://${host}:${port}/mfs100/info`);
       if (mfs100?.ok) {
         try {
@@ -93,79 +110,74 @@ export async function detectRDDevice(): Promise<RDDeviceInfo | null> {
             brand: "Mantra",
             model: data.Model ?? data.DeviceName ?? "MFS100",
             serialNo: data.SerialNo ?? data.serialNo ?? "—",
+            host,
             port,
             endpoint: "mfs100",
           };
         } catch {}
       }
 
-      // 2. Try Morpho MSO / standard UIDAI RD Service — GET first (MSO 1300 E3 supports it)
+      // 2. Idemia L1RD / Morpho MSO — GET /rd/info (supported by L1RD ManagementTool)
       const rdGet = await tryFetch(`http://${host}:${port}/rd/info`, { method: "GET" });
       if (rdGet?.ok) {
         const xml = await rdGet.text().catch(() => "");
         if (xml.includes("DeviceInfo") || xml.includes("dpId") || xml.includes("mi=")) {
-          return parseRDInfoXml(xml, port);
+          return parseRDInfoXml(xml, host, port);
         }
       }
 
-      // 3. Try POST with multiple XML body formats (Morpho MSO 1300 E3 / MSO 1350 / Mantra)
+      // 3. POST /rd/info — try multiple XML formats + content-types
       for (const body of RD_INFO_XMLS) {
-        for (const contentType of ["text/xml", "application/xml"]) {
+        for (const ct of ["text/xml", "application/xml"]) {
           const rdPost = await tryFetch(`http://${host}:${port}/rd/info`, {
             method: "POST",
-            headers: { "Content-Type": contentType },
+            headers: { "Content-Type": ct },
             body,
           });
           if (rdPost?.ok) {
             const xml = await rdPost.text().catch(() => "");
-            return parseRDInfoXml(xml, port);
+            return parseRDInfoXml(xml, host, port);
           }
         }
       }
 
-      // 4. Try Morpho MSO device-info endpoint used by some SDK versions
+      // 4. Morpho/Idemia device-info alternate path
       const morphoInfo = await tryFetch(`http://${host}:${port}/morphodeviceinfo`);
       if (morphoInfo?.ok) {
         const xml = await morphoInfo.text().catch(() => "");
-        return parseRDInfoXml(xml || `<DeviceInfo mi="MSO 1300 E3"/>`, port);
+        return parseRDInfoXml(xml || `<DeviceInfo mi="MSO 1300 E3"/>`, host, port);
       }
 
-      // 5. Try Startek / generic capture endpoint
+      // 5. Startek / generic
       const stRes = await tryFetch(`http://${host}:${port}/capture`, { method: "GET" });
       if (stRes?.ok) {
-        return { brand: "Startek / Generic", model: "Biometric Device", serialNo: "—", port, endpoint: "startek" };
+        return { brand: "Startek", model: "Biometric Device", serialNo: "—", host, port, endpoint: "startek" };
       }
     }
   }
   return null;
 }
 
-/** Capture a fingerprint. Returns ISO template + quality or throws. */
+/** Capture a fingerprint from the detected device. */
 export async function captureFingerprint(device: RDDeviceInfo): Promise<CaptureResult> {
-  if (device.endpoint === "mfs100") {
-    return captureMFS100(device.port);
-  }
-  if (device.endpoint === "rdservice") {
-    return captureRDService(device.port);
-  }
-  return captureStartek(device.port);
+  if (device.endpoint === "mfs100") return captureMFS100(device.host, device.port);
+  if (device.endpoint === "rdservice") return captureRDService(device.host, device.port);
+  return captureStartek(device.host, device.port);
 }
 
-// ── Mantra MFS100 SDK ───────────────────────────────────────────────────────
+// ── Mantra MFS100 JSON SDK ──────────────────────────────────────────────────
 
-async function captureMFS100(port: number): Promise<CaptureResult> {
-  const body = JSON.stringify({ Quality: 60, TimeOut: 10000 });
-  const res = await tryFetch(`http://127.0.0.1:${port}/mfs100/capture`, {
+async function captureMFS100(host: string, port: number): Promise<CaptureResult> {
+  const res = await tryFetch(`http://${host}:${port}/mfs100/capture`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body,
+    body: JSON.stringify({ Quality: 60, TimeOut: 10000 }),
   }, 15000);
 
   if (!res) throw new Error("MFS100 device not responding");
   if (!res.ok) throw new Error(`MFS100 error: ${res.status}`);
 
   const data = await res.json();
-
   if (data.ErrorCode !== undefined && data.ErrorCode !== 0) {
     throw new Error(data.ErrorDescription ?? `MFS100 error code ${data.ErrorCode}`);
   }
@@ -182,28 +194,28 @@ async function captureMFS100(port: number): Promise<CaptureResult> {
   };
 }
 
-// ── Standard RD Service (Mantra/Morpho Aadhaar PID mode) ────────────────────
-// Note: RD Service returns encrypted PID — not directly usable for local
-// matching. We parse the FIR quality from the response XML and return
-// the BIR/FIR data as the "template". Since raw ISO is unavailable in
-// Aadhaar RD mode, matching on the server uses quality + device identity.
-// For production Aadhaar auth, replace with actual UIDAI OTP/finger flow.
+// ── Idemia L1RD / Morpho MSO 1300 E3 — UIDAI RD Service ────────────────────
+// Uses the exact PidOptions XML format shown in Idemia L1RD ManagementTool.
+// RD Service returns an encrypted PID blob; quality is parsed from qScore.
 
-const RD_CAPTURE_XML = `<?xml version="1.0"?>
-<PidOptions ver="1.0">
-  <Opts fCount="1" fType="0" iCount="0" pCount="0" format="0"
-        pidVer="2.0" timeout="10000" posh="UNKNOWN" env="P"/>
-  <CustOpts><Param name="srno" value=""/></CustOpts>
-</PidOptions>`;
-
-async function captureRDService(port: number): Promise<CaptureResult> {
-  const res = await tryFetch(`http://127.0.0.1:${port}/rd/capture`, {
+async function captureRDService(host: string, port: number): Promise<CaptureResult> {
+  // Try Idemia L1RD PidOptions XML first (matches MSO 1300 E3 exactly)
+  let res = await tryFetch(`http://${host}:${port}/rd/capture`, {
     method: "POST",
     headers: { "Content-Type": "text/xml" },
     body: RD_CAPTURE_XML,
   }, 15000);
 
-  if (!res) throw new Error("RD Service not responding");
+  // Fallback: legacy XML format for older Mantra / generic RD services
+  if (!res?.ok) {
+    res = await tryFetch(`http://${host}:${port}/rd/capture`, {
+      method: "POST",
+      headers: { "Content-Type": "text/xml" },
+      body: RD_CAPTURE_XML_LEGACY,
+    }, 15000);
+  }
+
+  if (!res) throw new Error("RD Service not responding — ensure Idemia L1RD ManagementTool is running");
   if (!res.ok) throw new Error(`RD Service error: ${res.status}`);
 
   const xml = await res.text();
@@ -214,26 +226,20 @@ async function captureRDService(port: number): Promise<CaptureResult> {
   }
 
   const quality = parseInt(xml.match(/qScore="([^"]+)"/)?.[1] ?? "0", 10);
-
-  // Extract the data payload — this is the encrypted PID blob
   const dataMatch = xml.match(/<Data[^>]*>([\s\S]*?)<\/Data>/);
   const pidData = dataMatch?.[1]?.trim() ?? "";
-  if (!pidData) throw new Error("No fingerprint data in response");
+  if (!pidData) throw new Error("No fingerprint data in response — place finger firmly on scanner");
 
-  // Encode the full XML as base64 to use as our "template"
-  const isoTemplate = btoa(xml);
-
-  return { isoTemplate, quality };
+  return { isoTemplate: btoa(xml), quality };
 }
 
 // ── Startek / Generic ───────────────────────────────────────────────────────
 
-async function captureStartek(port: number): Promise<CaptureResult> {
-  const body = `<?xml version="1.0"?><Capture Quality="60" TimeOut="10000"/>`;
-  const res = await tryFetch(`http://127.0.0.1:${port}/capture`, {
+async function captureStartek(host: string, port: number): Promise<CaptureResult> {
+  const res = await tryFetch(`http://${host}:${port}/capture`, {
     method: "POST",
     headers: { "Content-Type": "text/xml" },
-    body,
+    body: `<?xml version="1.0"?><Capture Quality="60" TimeOut="10000"/>`,
   }, 15000);
 
   if (!res) throw new Error("Device not responding");
