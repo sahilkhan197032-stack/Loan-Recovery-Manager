@@ -61,39 +61,44 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
     if (company.registrationNumber) subLines.push(`Reg. No.: ${company.registrationNumber}`);
 
     const headerStartY = 62;
+    const logoSize = 64;
+    const headerEndY = headerStartY + logoSize + 12; // fixed bottom of header block
+
     if (logoBuffer) {
       // Logo left + company text right
-      const logoSize = 64;
       const logoX = 65;
       const textX = logoX + logoSize + 14;
       const textW = doc.page.width - textX - 60;
       try {
         doc.image(logoBuffer, logoX, headerStartY, { width: logoSize, height: logoSize, cover: [logoSize, logoSize] });
       } catch { /* skip if image format unreadable */ }
-      doc.fontSize(17).fillColor(green).font("Helvetica-Bold")
-        .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", textX, headerStartY + 4, { width: textW });
+      // Company name
+      doc.fontSize(16).fillColor(green).font("Helvetica-Bold")
+        .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", textX, headerStartY + 4, { width: textW, lineGap: 0 });
+      // Sub-lines at absolute positions — 9px apart, starting just below company name
       if (subLines.length > 0) {
-        doc.fontSize(7.5).fillColor("#444").font("Helvetica");
-        for (const line of subLines) {
-          doc.text(line, textX, doc.y + 1, { width: textW, lineGap: 0 });
-        }
+        doc.fontSize(7).fillColor("#444").font("Helvetica");
+        subLines.forEach((line, i) => {
+          doc.text(line, textX, headerStartY + 24 + i * 8, { width: textW, lineGap: 0 });
+        });
       }
-      // Move cursor below the logo row — clamp so header never exceeds logo height
-      doc.y = Math.max(doc.y, headerStartY + logoSize) + 8;
     } else {
       // Centered layout (no logo)
-      doc.fontSize(20).fillColor(green).font("Helvetica-Bold")
-        .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", 60, headerStartY, { align: "center", width: pageWidth });
+      doc.fontSize(18).fillColor(green).font("Helvetica-Bold")
+        .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", 60, headerStartY, { align: "center", width: pageWidth, lineGap: 0 });
       if (subLines.length > 0) {
-        doc.fontSize(8).fillColor("#444").font("Helvetica");
-        for (const line of subLines) {
-          doc.text(line, 60, doc.y + 1, { align: "center", width: pageWidth, lineGap: 0 });
-        }
+        doc.fontSize(7.5).fillColor("#444").font("Helvetica");
+        subLines.forEach((line, i) => {
+          doc.text(line, 60, headerStartY + 26 + i * 9, { align: "center", width: pageWidth, lineGap: 0 });
+        });
       }
     }
 
+    // Always fix cursor to a consistent position after the header
+    doc.y = headerEndY;
+
     // ── Divider ───────────────────────────────────────────────────
-    const divY = doc.y + 10;
+    const divY = doc.y + 6;
     doc.moveTo(60, divY).lineTo(doc.page.width - 60, divY).lineWidth(1.5).strokeColor(green).stroke();
 
     // ── Title ─────────────────────────────────────────────────────
