@@ -73,21 +73,21 @@ async function buildNocPdf(noc: typeof nocTable.$inferSelect, company: typeof co
       doc.fontSize(17).fillColor(green).font("Helvetica-Bold")
         .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", textX, headerStartY + 4, { width: textW });
       if (subLines.length > 0) {
-        doc.fontSize(8.5).fillColor("#444").font("Helvetica");
+        doc.fontSize(7.5).fillColor("#444").font("Helvetica");
         for (const line of subLines) {
-          doc.text(line, textX, doc.y + 2, { width: textW });
+          doc.text(line, textX, doc.y + 1, { width: textW, lineGap: 0 });
         }
       }
-      // Move cursor below the logo row
+      // Move cursor below the logo row — clamp so header never exceeds logo height
       doc.y = Math.max(doc.y, headerStartY + logoSize) + 8;
     } else {
       // Centered layout (no logo)
       doc.fontSize(20).fillColor(green).font("Helvetica-Bold")
         .text(company.companyName || "Ayij Microfinance Pvt. Ltd.", 60, headerStartY, { align: "center", width: pageWidth });
       if (subLines.length > 0) {
-        doc.fontSize(9).fillColor("#444").font("Helvetica");
+        doc.fontSize(8).fillColor("#444").font("Helvetica");
         for (const line of subLines) {
-          doc.text(line, 60, doc.y + 2, { align: "center", width: pageWidth });
+          doc.text(line, 60, doc.y + 1, { align: "center", width: pageWidth, lineGap: 0 });
         }
       }
     }
