@@ -50,6 +50,7 @@ import type {
   ListCollectionsParams,
   ListCustomersParams,
   LoginInput,
+  NocDocument,
   OverdueSummary,
   PaymentMethod,
   PaymentMethodInput,
@@ -2983,6 +2984,153 @@ export function useGetDailyCollectionReport<TData = Awaited<ReturnType<typeof ge
 
 
 
+
+export const getGetCustomerNocUrl = (id: number,) => {
+
+
+
+
+  return `/api/customers/${id}/noc`
+}
+
+/**
+ * @summary Get NOC document for customer
+ */
+export const getCustomerNoc = async (id: number, options?: RequestInit): Promise<NocDocument> => {
+
+  return customFetch<NocDocument>(getGetCustomerNocUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerNocQueryKey = (id: number,) => {
+    return [
+    `/api/customers/${id}/noc`
+    ] as const;
+    }
+
+
+export const getGetCustomerNocQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerNoc>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerNoc>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerNocQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerNoc>>> = ({ signal }) => getCustomerNoc(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerNoc>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerNocQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerNoc>>>
+export type GetCustomerNocQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get NOC document for customer
+ */
+
+export function useGetCustomerNoc<TData = Awaited<ReturnType<typeof getCustomerNoc>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerNoc>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerNocQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGenerateCustomerNocUrl = (id: number,) => {
+
+
+
+
+  return `/api/customers/${id}/noc`
+}
+
+/**
+ * @summary Generate or regenerate NOC for a cleared loan
+ */
+export const generateCustomerNoc = async (id: number, options?: RequestInit): Promise<NocDocument> => {
+
+  return customFetch<NocDocument>(getGenerateCustomerNocUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getGenerateCustomerNocMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCustomerNoc>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateCustomerNoc>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['generateCustomerNoc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateCustomerNoc>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  generateCustomerNoc(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateCustomerNocMutationResult = NonNullable<Awaited<ReturnType<typeof generateCustomerNoc>>>
+
+    export type GenerateCustomerNocMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate or regenerate NOC for a cleared loan
+ */
+export const useGenerateCustomerNoc = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCustomerNoc>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateCustomerNoc>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getGenerateCustomerNocMutationOptions(options));
+    }
 
 export const getGetCustomerStatementUrl = (customerId: number,) => {
 

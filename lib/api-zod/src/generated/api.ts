@@ -838,6 +838,54 @@ export const GetDailyCollectionReportResponse = zod.object({
 
 
 /**
+ * @summary Get NOC document for customer
+ */
+export const GetCustomerNocParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetCustomerNocResponse = zod.object({
+  "id": zod.number(),
+  "customerId": zod.number(),
+  "certificateNumber": zod.string(),
+  "customerName": zod.string(),
+  "fatherName": zod.string().nullish(),
+  "loanId": zod.string(),
+  "loanAmount": zod.number(),
+  "totalEmis": zod.number(),
+  "loanStartDate": zod.string(),
+  "loanEndDate": zod.string(),
+  "clearedDate": zod.string(),
+  "generatedAt": zod.string(),
+  "generatedBy": zod.string().nullish()
+})
+
+
+/**
+ * @summary Generate or regenerate NOC for a cleared loan
+ */
+export const GenerateCustomerNocParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GenerateCustomerNocResponse = zod.object({
+  "id": zod.number(),
+  "customerId": zod.number(),
+  "certificateNumber": zod.string(),
+  "customerName": zod.string(),
+  "fatherName": zod.string().nullish(),
+  "loanId": zod.string(),
+  "loanAmount": zod.number(),
+  "totalEmis": zod.number(),
+  "loanStartDate": zod.string(),
+  "loanEndDate": zod.string(),
+  "clearedDate": zod.string(),
+  "generatedAt": zod.string(),
+  "generatedBy": zod.string().nullish()
+})
+
+
+/**
  * @summary Full loan statement for customer
  */
 export const GetCustomerStatementParams = zod.object({

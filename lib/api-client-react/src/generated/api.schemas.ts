@@ -437,6 +437,24 @@ export interface CustomerStatement {
   totalPending: number;
 }
 
+export interface NocDocument {
+  id: number;
+  customerId: number;
+  certificateNumber: string;
+  customerName: string;
+  /** @nullable */
+  fatherName?: string | null;
+  loanId: string;
+  loanAmount: number;
+  totalEmis: number;
+  loanStartDate: string;
+  loanEndDate: string;
+  clearedDate: string;
+  generatedAt: string;
+  /** @nullable */
+  generatedBy?: string | null;
+}
+
 export interface CompanySettings {
   id: number;
   companyName: string;

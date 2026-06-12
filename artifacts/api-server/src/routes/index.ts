@@ -10,6 +10,7 @@ import dashboardRouter from "./dashboard";
 import reportsRouter from "./reports";
 import paymentMethodsRouter from "./payment-methods";
 import companySettingsRouter from "./company-settings";
+import nocRouter from "./noc";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(dashboardRouter);
 router.use(reportsRouter);
 router.use(paymentMethodsRouter);
 router.use(companySettingsRouter);
+router.use(nocRouter);
 
 export default router;

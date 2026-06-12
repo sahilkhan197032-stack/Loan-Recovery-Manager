@@ -697,6 +697,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/DailyReport"
 
+  /customers/{id}/noc:
+    get:
+      operationId: getCustomerNoc
+      tags: [customers]
+      summary: Get NOC document for customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: NOC document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NocDocument"
+        "404":
+          description: NOC not found
+    post:
+      operationId: generateCustomerNoc
+      tags: [customers]
+      summary: Generate or regenerate NOC for a cleared loan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Generated NOC
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NocDocument"
+
   /reports/customer-statement/{customerId}:
     get:
       operationId: getCustomerStatement
@@ -1098,6 +1134,24 @@ components:
         totalPaid: { type: number }
         totalDue: { type: number }
         totalPending: { type: number }
+
+    NocDocument:
+      type: object
+      required: [id, customerId, certificateNumber, customerName, loanId, loanAmount, totalEmis, loanStartDate, loanEndDate, clearedDate, generatedAt]
+      properties:
+        id: { type: integer }
+        customerId: { type: integer }
+        certificateNumber: { type: string }
+        customerName: { type: string }
+        fatherName: { type: ["string", "null"] }
+        loanId: { type: string }
+        loanAmount: { type: number }
+        totalEmis: { type: integer }
+        loanStartDate: { type: string }
+        loanEndDate: { type: string }
+        clearedDate: { type: string }
+        generatedAt: { type: string }
+        generatedBy: { type: ["string", "null"] }
 
     CompanySettings:
       type: object

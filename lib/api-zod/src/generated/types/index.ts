@@ -43,6 +43,7 @@ export * from './listCollectionsParams';
 export * from './listCustomersParams';
 export * from './listCustomersStatus';
 export * from './loginInput';
+export * from './nocDocument';
 export * from './overdueSummary';
 export * from './paymentMethod';
 export * from './paymentMethodInput';
