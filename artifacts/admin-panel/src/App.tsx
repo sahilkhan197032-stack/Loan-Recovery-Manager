@@ -24,6 +24,7 @@ import Overdue from "@/pages/overdue";
 import Settings from "@/pages/settings";
 import PaymentGateways from "@/pages/payment-gateways";
 import EmiCalculator from "@/pages/emi-calculator";
+import PrivacyPolicy from "@/pages/privacy-policy";
 
 function ProtectedRoute({
   component: Component,
@@ -62,6 +63,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
 
       <Route path="/">
         <ProtectedRoute component={Dashboard} />
