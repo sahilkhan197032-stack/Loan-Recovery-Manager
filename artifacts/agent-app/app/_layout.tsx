@@ -59,6 +59,10 @@ function RootLayoutNav() {
         name="collect/[emiId]"
         options={{ headerShown: false, presentation: "modal" }}
       />
+      <Stack.Screen
+        name="privacy-policy"
+        options={{ headerShown: false, presentation: "card" }}
+      />
     </Stack>
   );
 }

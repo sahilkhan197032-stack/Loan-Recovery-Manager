@@ -225,6 +225,21 @@ export default function ProfileScreen() {
               <Text style={s.menuValue}>Ayij Microfinance Pvt. Ltd.</Text>
             </View>
           </View>
+          <View style={s.menuDivider} />
+          <TouchableOpacity
+            style={s.menuItem}
+            onPress={() => router.push("/privacy-policy")}
+            activeOpacity={0.7}
+          >
+            <View style={s.menuIconBox}>
+              <FIcon name="file-text" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.menuLabel}>Legal</Text>
+              <Text style={s.menuValue}>Privacy Policy</Text>
+            </View>
+            <FIcon name="chevron-right" size={16} color={colors.mutedForeground} />
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity
