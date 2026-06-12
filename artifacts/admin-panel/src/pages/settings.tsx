@@ -6,13 +6,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X } from "lucide-react";
+import { Check, Copy, RefreshCw, ShieldCheck, UserPlus, KeyRound, Building2, ImagePlus, X, Fingerprint, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useGetCompanySettings, useUpdateCompanySettings } from "@workspace/api-client-react";
+import { startRegistration } from "@simplewebauthn/browser";
 
 function generatePassword(): string {
   const digits = Math.floor(1000 + Math.random() * 9000);
   return `Ayij@${digits}`;
+}
+
+interface StoredCredential {
+  id: number;
+  deviceName: string | null;
+  createdAt: string;
 }
 
 export default function Settings() {
@@ -124,6 +131,93 @@ export default function Settings() {
       toast({ variant: "destructive", title: "Error", description: e.message || "Current password may be incorrect." });
     } finally {
       setChangingPwd(false);
+    }
+  };
+
+  // ── Fingerprint (WebAuthn) — admin only ──────────────────────
+  const [credentials, setCredentials] = useState<StoredCredential[]>([]);
+  const [credsLoading, setCredsLoading] = useState(false);
+  const [registeringFp, setRegisteringFp] = useState(false);
+  const [newDeviceName, setNewDeviceName] = useState("");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  const loadCredentials = async () => {
+    setCredsLoading(true);
+    try {
+      const res = await fetch("/api/auth/webauthn/credentials", { credentials: "include" });
+      if (res.ok) setCredentials(await res.json());
+    } catch {}
+    finally { setCredsLoading(false); }
+  };
+
+  useEffect(() => {
+    if (isAdmin) loadCredentials();
+  }, [isAdmin]);
+
+  const handleRegisterFingerprint = async () => {
+    setRegisteringFp(true);
+    try {
+      const beginRes = await fetch("/api/auth/webauthn/register/begin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+      if (!beginRes.ok) {
+        const d = await beginRes.json().catch(() => ({}));
+        throw new Error(d.error || "Failed to start registration");
+      }
+      const options = await beginRes.json();
+
+      let credential;
+      try {
+        credential = await startRegistration({ optionsJSON: options });
+      } catch (e: any) {
+        if (e.name === "NotAllowedError") {
+          toast({ variant: "destructive", title: "Cancelled", description: "Fingerprint registration was cancelled." });
+          return;
+        }
+        if (e.name === "InvalidStateError") {
+          toast({ variant: "destructive", title: "Already registered", description: "This device is already registered." });
+          return;
+        }
+        throw e;
+      }
+
+      const finishRes = await fetch("/api/auth/webauthn/register/finish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ credential, deviceName: newDeviceName.trim() || undefined }),
+      });
+      if (!finishRes.ok) {
+        const d = await finishRes.json().catch(() => ({}));
+        throw new Error(d.error || "Verification failed");
+      }
+
+      toast({ title: "Fingerprint registered!", description: "You can now login with your fingerprint." });
+      setNewDeviceName("");
+      await loadCredentials();
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Registration failed", description: e.message || "Could not register fingerprint." });
+    } finally {
+      setRegisteringFp(false);
+    }
+  };
+
+  const handleDeleteCredential = async (id: number) => {
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/auth/webauthn/credentials/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Delete failed");
+      setCredentials((prev) => prev.filter((c) => c.id !== id));
+      toast({ title: "Fingerprint removed" });
+    } catch {
+      toast({ variant: "destructive", title: "Failed to remove fingerprint" });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -414,6 +508,108 @@ export default function Settings() {
             </Button>
           </CardContent>
         </Card>
+
+        {/* Fingerprint Login — admin only */}
+        {isAdmin && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Fingerprint className="h-4 w-4 text-primary" />
+                Fingerprint / Biometric Login
+              </CardTitle>
+              <CardDescription>
+                Register your device fingerprint or Face ID to log in without a password
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Registered devices list */}
+              {credsLoading ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading registered devices…
+                </div>
+              ) : credentials.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Registered devices</p>
+                  {credentials.map((cred) => (
+                    <div
+                      key={cred.id}
+                      className="flex items-center justify-between rounded-lg border px-3 py-2.5 bg-muted/30"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Fingerprint className="h-4 w-4 text-primary shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium truncate">
+                            {cred.deviceName || "Unnamed device"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Registered {new Date(cred.createdAt).toLocaleDateString("en-IN", {
+                              day: "numeric", month: "short", year: "numeric",
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive shrink-0"
+                        onClick={() => handleDeleteCredential(cred.id)}
+                        disabled={deletingId === cred.id}
+                      >
+                        {deletingId === cred.id
+                          ? <Loader2 className="h-4 w-4 animate-spin" />
+                          : <Trash2 className="h-4 w-4" />
+                        }
+                      </Button>
+                    </div>
+                  ))}
+                  <Separator />
+                </div>
+              ) : (
+                <div className="rounded-lg border border-dashed px-4 py-5 text-center">
+                  <Fingerprint className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
+                  <p className="text-sm text-muted-foreground">No fingerprints registered yet</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Register your device below to enable passwordless login
+                  </p>
+                </div>
+              )}
+
+              {/* Register new device */}
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label>Device name <span className="text-muted-foreground text-xs font-normal">(optional)</span></Label>
+                  <Input
+                    placeholder='e.g. "Office Laptop", "iPhone"'
+                    value={newDeviceName}
+                    onChange={(e) => setNewDeviceName(e.target.value)}
+                    disabled={registeringFp}
+                  />
+                </div>
+                <Button
+                  onClick={handleRegisterFingerprint}
+                  disabled={registeringFp}
+                  className="gap-2"
+                >
+                  {registeringFp ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Waiting for fingerprint…
+                    </>
+                  ) : (
+                    <>
+                      <Fingerprint className="h-4 w-4" />
+                      Register Fingerprint
+                    </>
+                  )}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Your browser will prompt you to scan your fingerprint or use Face ID. This only works on devices with a biometric sensor.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Create HR User — admin only */}
         {isAdmin && (
