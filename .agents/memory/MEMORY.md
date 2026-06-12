@@ -1,0 +1,3 @@
+- [Codegen YAML duplicate key failure](codegen-yaml-duplicate-key.md) — duplicate keys in openapi.yaml silently break orval codegen via yaml parser throwing inside @scalar/json-magic
+- [Orval mutator path resolution](orval-mutator-path.md) — mutator path is resolved relative to `workspace` dir, not the config file; use `"./custom-fetch.ts"` not `"../api-client-react/src/custom-fetch.ts"`
+- [Orval schema naming collision](orval-schema-naming.md) — don't name OpenAPI component schemas with the "Body" suffix; orval generates Zod schemas named <OperationId>Body, causing duplicate export conflicts

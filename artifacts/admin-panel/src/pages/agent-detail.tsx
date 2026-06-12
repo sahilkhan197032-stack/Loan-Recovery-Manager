@@ -1,15 +1,21 @@
 import { useState } from "react";
 import { useRoute, Link } from "wouter";
-import { useGetAgent, useGetAgentPerformance, useUpdateAgent } from "@workspace/api-client-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useGetAgent, useGetAgentPerformance, useUpdateAgent, useListAgents, useGetAgentCustomers,
+} from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
-import { ArrowLeft, Phone, Mail, Users, IndianRupee, KeyRound, Eye, EyeOff, Copy, Check } from "lucide-react";
+import { ArrowLeft, Phone, Mail, Users, IndianRupee, KeyRound, Eye, EyeOff, Copy, Check, ArrowRightLeft } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 
@@ -17,15 +23,21 @@ export default function AgentDetail() {
   const [, params] = useRoute("/agents/:id");
   const id = Number(params?.id);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: agent, isLoading, refetch } = useGetAgent(id, { query: { enabled: !!id } as any });
   const { data: performance } = useGetAgentPerformance(id, { query: { enabled: !!id } as any });
+  const { data: agentCustomers } = useGetAgentCustomers(id, { query: { enabled: !!id } as any });
+  const { data: allAgents } = useListAgents();
   const updateAgent = useUpdateAgent();
 
   const [resetOpen, setResetOpen] = useState(false);
   const [newPwd, setNewPwd] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [toAgentId, setToAgentId] = useState<string>("");
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
@@ -60,6 +72,49 @@ export default function AgentDetail() {
     }
   }
 
+  const reassignMutation = useMutation({
+    mutationFn: async ({ fromAgentId, toAgentId }: { fromAgentId: number; toAgentId: number }) => {
+      const res = await fetch("/api/customers/reassign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fromAgentId, toAgentId }),
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).error || "Reassignment failed.");
+      }
+      return res.json() as Promise<{ count: number; message: string }>;
+    },
+    onSuccess: (data) => {
+      toast({ title: "Customers transferred", description: data.message });
+      setTransferOpen(false);
+      setToAgentId("");
+      refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/agents"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/agents/${id}/customers`] });
+    },
+    onError: (err: Error) => {
+      toast({ variant: "destructive", title: "Transfer failed", description: err.message });
+    },
+  });
+
+  function openTransfer() {
+    setToAgentId("");
+    setTransferOpen(true);
+  }
+
+  async function handleTransfer() {
+    if (!toAgentId) {
+      toast({ variant: "destructive", title: "Select an agent", description: "Please choose a destination agent." });
+      return;
+    }
+    reassignMutation.mutate({ fromAgentId: id, toAgentId: Number(toAgentId) });
+  }
+
+  const otherAgents = allAgents?.filter((a) => a.id !== id) ?? [];
+  const customerCount = agentCustomers?.length ?? agent?.assignedCustomers ?? 0;
+
   if (isLoading) return <div className="flex h-64 items-center justify-center text-muted-foreground">Loading…</div>;
   if (!agent) return <div className="flex h-64 items-center justify-center text-muted-foreground">Agent not found</div>;
 
@@ -85,9 +140,14 @@ export default function AgentDetail() {
             </div>
           </div>
         </div>
-        <Button variant="outline" className="gap-2" onClick={openReset}>
-          <KeyRound className="h-4 w-4" /> Reset Password
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" className="gap-2" onClick={openTransfer}>
+            <ArrowRightLeft className="h-4 w-4" /> Transfer Customers
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={openReset}>
+            <KeyRound className="h-4 w-4" /> Reset Password
+          </Button>
+        </div>
       </div>
 
       {/* Login credentials info card */}
@@ -217,6 +277,66 @@ export default function AgentDetail() {
             <Button variant="outline" onClick={() => setResetOpen(false)}>Cancel</Button>
             <Button onClick={handleReset} disabled={updateAgent.isPending}>
               {updateAgent.isPending ? "Saving…" : "Reset Password"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Transfer Customers Dialog */}
+      <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ArrowRightLeft className="h-5 w-5 text-primary" /> Transfer Customers
+            </DialogTitle>
+            <DialogDescription>
+              Move all {customerCount > 0 ? customerCount : ""} customer{customerCount !== 1 ? "s" : ""} currently assigned to{" "}
+              <span className="font-semibold text-foreground">{agent.name}</span> to another agent.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="rounded-lg bg-muted/50 border px-4 py-3 space-y-1">
+              <p className="text-xs text-muted-foreground">From agent</p>
+              <p className="font-semibold">{agent.name}</p>
+              <p className="text-xs text-muted-foreground font-mono">@{agent.username} · {customerCount} customer{customerCount !== 1 ? "s" : ""}</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Transfer to <span className="text-destructive">*</span></Label>
+              <Select value={toAgentId} onValueChange={setToAgentId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select destination agent…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {otherAgents.length === 0 ? (
+                    <div className="px-3 py-2 text-sm text-muted-foreground">No other agents available</div>
+                  ) : (
+                    otherAgents.map((a) => (
+                      <SelectItem key={a.id} value={String(a.id)}>
+                        <span className="font-medium">{a.name}</span>
+                        <span className="text-muted-foreground ml-1.5 text-xs">@{a.username}</span>
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                All customers from {agent.name} will be reassigned to the selected agent. This cannot be undone automatically.
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTransferOpen(false)} disabled={reassignMutation.isPending}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleTransfer}
+              disabled={reassignMutation.isPending || !toAgentId || customerCount === 0}
+              className="gap-2"
+            >
+              {reassignMutation.isPending ? "Transferring…" : `Transfer ${customerCount > 0 ? customerCount : ""} Customer${customerCount !== 1 ? "s" : ""}`}
             </Button>
           </DialogFooter>
         </DialogContent>

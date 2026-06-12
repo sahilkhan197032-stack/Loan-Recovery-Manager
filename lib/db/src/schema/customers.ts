@@ -16,7 +16,6 @@ export const customersTable = pgTable("customers", {
   aadhaarUrl: text("aadhaar_url"),
   panUrl: text("pan_url"),
   signatureUrl: text("signature_url"),
-  fileNumber: text("file_number"),
   // Device / product info
   deviceName: text("device_name"),
   deviceMobile: text("device_mobile"),

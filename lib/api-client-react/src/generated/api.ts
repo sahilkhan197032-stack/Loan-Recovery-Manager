@@ -54,6 +54,8 @@ import type {
   OverdueSummary,
   PaymentMethod,
   PaymentMethodInput,
+  ReassignCustomersInput,
+  ReassignCustomersResult,
   User
 } from './api.schemas';
 
@@ -884,6 +886,77 @@ export const useDeleteCustomer = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteCustomerMutationOptions(options));
+    }
+
+export const getReassignCustomersUrl = () => {
+
+
+
+
+  return `/api/customers/reassign`
+}
+
+/**
+ * @summary Bulk reassign customers from one agent to another (admin only)
+ */
+export const reassignCustomers = async (reassignCustomersInput: ReassignCustomersInput, options?: RequestInit): Promise<ReassignCustomersResult> => {
+
+  return customFetch<ReassignCustomersResult>(getReassignCustomersUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      reassignCustomersInput,)
+  }
+);}
+
+
+
+
+export const getReassignCustomersMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reassignCustomers>>, TError,{data: BodyType<ReassignCustomersInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reassignCustomers>>, TError,{data: BodyType<ReassignCustomersInput>}, TContext> => {
+
+const mutationKey = ['reassignCustomers'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reassignCustomers>>, {data: BodyType<ReassignCustomersInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  reassignCustomers(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReassignCustomersMutationResult = NonNullable<Awaited<ReturnType<typeof reassignCustomers>>>
+    export type ReassignCustomersMutationBody = BodyType<ReassignCustomersInput>
+    export type ReassignCustomersMutationError = ErrorType<void>
+
+    /**
+ * @summary Bulk reassign customers from one agent to another (admin only)
+ */
+export const useReassignCustomers = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reassignCustomers>>, TError,{data: BodyType<ReassignCustomersInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reassignCustomers>>,
+        TError,
+        {data: BodyType<ReassignCustomersInput>},
+        TContext
+      > => {
+      return useMutation(getReassignCustomersMutationOptions(options));
     }
 
 export const getListCustomerEmisUrl = (id: number,) => {

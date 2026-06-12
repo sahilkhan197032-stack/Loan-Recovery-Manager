@@ -27,7 +27,6 @@ const customerSchema = z.object({
   mobile: z.string().min(10, "Valid mobile number required"),
   address: z.string().optional(),
   dob: z.string().optional(),
-  fileNumber: z.string().optional(),
   photoUrl: z.string().optional(),
   aadhaarUrl: z.string().optional(),
   panUrl: z.string().optional(),

@@ -5,6 +5,16 @@
  * Ayij Microfinance Loan EMI Recovery Management System API
  * OpenAPI spec version: 0.1.0
  */
+export interface ReassignCustomersInput {
+  fromAgentId: number;
+  toAgentId: number;
+}
+
+export interface ReassignCustomersResult {
+  count: number;
+  message?: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -59,8 +69,6 @@ export interface Customer {
   address?: string | null;
   /** @nullable */
   dob?: string | null;
-  /** @nullable */
-  fileNumber?: string | null;
   /** @nullable */
   photoUrl?: string | null;
   /** @nullable */
@@ -153,8 +161,6 @@ export interface CustomerDetail {
   /** @nullable */
   dob?: string | null;
   /** @nullable */
-  fileNumber?: string | null;
-  /** @nullable */
   photoUrl?: string | null;
   /** @nullable */
   aadhaarUrl?: string | null;
@@ -199,7 +205,6 @@ export interface CustomerInput {
   mobile: string;
   address?: string;
   dob?: string;
-  fileNumber?: string;
   photoUrl?: string;
   aadhaarUrl?: string;
   panUrl?: string;
@@ -235,7 +240,6 @@ export interface CustomerUpdate {
   mobile?: string;
   address?: string;
   dob?: string;
-  fileNumber?: string;
   photoUrl?: string;
   aadhaarUrl?: string;
   panUrl?: string;

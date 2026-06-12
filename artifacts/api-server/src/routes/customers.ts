@@ -8,6 +8,7 @@ import {
   UpdateCustomerParams,
   DeleteCustomerParams,
   ListCustomersQueryParams,
+  ReassignCustomersBody,
 } from "@workspace/api-zod";
 import { generateLoanId } from "../lib/auth";
 
@@ -173,6 +174,40 @@ router.patch("/customers/:id", async (req, res): Promise<void> => {
 
   const response = await buildCustomerResponse(customer);
   res.json(response);
+});
+
+router.post("/customers/reassign", async (req, res): Promise<void> => {
+  if (req.cookies?.session_user_role !== "admin") {
+    res.status(403).json({ error: "Admin only" });
+    return;
+  }
+
+  const parsed = ReassignCustomersBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { fromAgentId, toAgentId } = parsed.data;
+
+  if (fromAgentId === toAgentId) {
+    res.status(400).json({ error: "Source and destination agent must be different." });
+    return;
+  }
+
+  const [toAgent] = await db.select({ id: agentsTable.id }).from(agentsTable).where(eq(agentsTable.id, toAgentId));
+  if (!toAgent) {
+    res.status(400).json({ error: "Destination agent not found." });
+    return;
+  }
+
+  const updated = await db
+    .update(customersTable)
+    .set({ agentId: toAgentId })
+    .where(eq(customersTable.agentId, fromAgentId))
+    .returning({ id: customersTable.id });
+
+  res.json({ count: updated.length, message: `${updated.length} customer(s) reassigned successfully.` });
 });
 
 router.delete("/customers/:id", async (req, res): Promise<void> => {

@@ -117,7 +117,6 @@ export const ListCustomersResponseItem = zod.object({
   "mobile": zod.string(),
   "address": zod.string().nullish(),
   "dob": zod.string().nullish(),
-  "fileNumber": zod.string().nullish(),
   "photoUrl": zod.string().nullish(),
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
@@ -155,7 +154,6 @@ export const CreateCustomerBody = zod.object({
   "mobile": zod.string(),
   "address": zod.string().optional(),
   "dob": zod.string().optional(),
-  "fileNumber": zod.string().optional(),
   "photoUrl": zod.string().optional(),
   "aadhaarUrl": zod.string().optional(),
   "panUrl": zod.string().optional(),
@@ -191,7 +189,6 @@ export const GetCustomerResponse = zod.object({
   "mobile": zod.string(),
   "address": zod.string().nullish(),
   "dob": zod.string().nullish(),
-  "fileNumber": zod.string().nullish(),
   "photoUrl": zod.string().nullish(),
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
@@ -247,7 +244,6 @@ export const UpdateCustomerBody = zod.object({
   "mobile": zod.string().optional(),
   "address": zod.string().optional(),
   "dob": zod.string().optional(),
-  "fileNumber": zod.string().optional(),
   "photoUrl": zod.string().optional(),
   "aadhaarUrl": zod.string().optional(),
   "panUrl": zod.string().optional(),
@@ -276,7 +272,6 @@ export const UpdateCustomerResponse = zod.object({
   "mobile": zod.string(),
   "address": zod.string().nullish(),
   "dob": zod.string().nullish(),
-  "fileNumber": zod.string().nullish(),
   "photoUrl": zod.string().nullish(),
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
@@ -308,6 +303,20 @@ export const UpdateCustomerResponse = zod.object({
  */
 export const DeleteCustomerParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Bulk reassign customers from one agent to another (admin only)
+ */
+export const ReassignCustomersBody = zod.object({
+  "fromAgentId": zod.number(),
+  "toAgentId": zod.number()
+})
+
+export const ReassignCustomersResponse = zod.object({
+  "count": zod.number(),
+  "message": zod.string().optional()
 })
 
 
@@ -667,7 +676,6 @@ export const GetAgentCustomersResponseItem = zod.object({
   "mobile": zod.string(),
   "address": zod.string().nullish(),
   "dob": zod.string().nullish(),
-  "fileNumber": zod.string().nullish(),
   "photoUrl": zod.string().nullish(),
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),
@@ -914,7 +922,6 @@ export const GetCustomerStatementResponse = zod.object({
   "mobile": zod.string(),
   "address": zod.string().nullish(),
   "dob": zod.string().nullish(),
-  "fileNumber": zod.string().nullish(),
   "photoUrl": zod.string().nullish(),
   "aadhaarUrl": zod.string().nullish(),
   "panUrl": zod.string().nullish(),

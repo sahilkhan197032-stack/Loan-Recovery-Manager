@@ -47,5 +47,7 @@ export * from './nocDocument';
 export * from './overdueSummary';
 export * from './paymentMethod';
 export * from './paymentMethodInput';
+export * from './reassignCustomersInput';
+export * from './reassignCustomersResult';
 export * from './user';
 export * from './userRole';

@@ -22,8 +22,6 @@ export interface CustomerDetail {
   /** @nullable */
   dob?: string | null;
   /** @nullable */
-  fileNumber?: string | null;
-  /** @nullable */
   photoUrl?: string | null;
   /** @nullable */
   aadhaarUrl?: string | null;

@@ -14,7 +14,6 @@ export interface CustomerUpdate {
   mobile?: string;
   address?: string;
   dob?: string;
-  fileNumber?: string;
   photoUrl?: string;
   aadhaarUrl?: string;
   panUrl?: string;
