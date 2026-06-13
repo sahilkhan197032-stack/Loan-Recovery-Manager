@@ -6,6 +6,9 @@
     "preview": {
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_DOMAIN": "69b59192-fcfc-46b0-a8b7-ccfdeac93742-00-29khja5ln1kng.pike.replit.dev"
       }
     },
     "production": {
