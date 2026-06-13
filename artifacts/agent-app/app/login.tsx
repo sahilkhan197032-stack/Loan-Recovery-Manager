@@ -46,9 +46,10 @@ export default function LoginScreen() {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       await login(result.token, result.user);
       router.replace("/(tabs)");
-    } catch {
+    } catch (err: unknown) {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert("Login Failed", "Invalid username or password. Please try again.");
+      const message = err instanceof Error ? err.message : String(err);
+      Alert.alert("Login Failed", message);
     }
   };
 
