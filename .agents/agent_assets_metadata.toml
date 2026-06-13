@@ -1,8 +1,13 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "xB-VWsXBscg5--R3CNzuH"
 uri = "file://artifacts/agent-app/assets/images/icon.png"
 type = "image"
 title = "generated_image"
+
+[[outputs]]
+id = "gRLzFiopssVTok5KluEUj"
+uri = "file://ayij-hostinger-deploy.zip"
+type = "unspecified"
+title = "Ayij Microfinance — Hostinger Deploy Package"
